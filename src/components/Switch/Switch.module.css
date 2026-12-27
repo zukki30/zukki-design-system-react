@@ -97,7 +97,10 @@
 
   /* 強制配色では背景色が上書きされて状態が消えるため、システムカラーで描き分ける */
   @media (forced-colors: active) {
-    &:checked + .switch__track {
+    /* 上の :hover / :disabled のルールに詳細度で負けないよう、状態ごとに並べる */
+    &:checked + .switch__track,
+    &:checked:hover:not(:disabled) + .switch__track,
+    &:disabled:checked + .switch__track {
       background-color: Highlight;
     }
 
