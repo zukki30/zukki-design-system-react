@@ -54,9 +54,19 @@ describe('Tooltip', () => {
     );
 
     const tooltip = screen.getByRole('tooltip', { hidden: true });
-    const wrapper = tooltip.parentElement;
+    expect(screen.getByText('ターゲット')).toHaveAttribute('aria-describedby', tooltip.id);
+  });
 
-    expect(wrapper).toHaveAttribute('aria-describedby', tooltip.id);
+  it('対象要素が持つ aria-describedby を残して id を足す', () => {
+    render(
+      <Tooltip content="説明">
+        <button aria-describedby="hint">ターゲット</button>
+      </Tooltip>
+    );
+
+    const tooltip = screen.getByRole('tooltip', { hidden: true });
+
+    expect(screen.getByRole('button')).toHaveAttribute('aria-describedby', `hint ${tooltip.id}`);
   });
 
   it('placement を data 属性に反映する（デフォルト top）', () => {
@@ -159,6 +169,39 @@ describe('Tooltip', () => {
 
       fireEvent.mouseLeave(wrapper);
       expect(hidePopover).toHaveBeenCalled();
+    });
+
+    it('Escape で hidePopover を呼び、ホバーし直すと再び表示する', () => {
+      render(
+        <Tooltip content="説明" data-testid="wrapper">
+          <span>ターゲット</span>
+        </Tooltip>
+      );
+      const wrapper = screen.getByTestId('wrapper');
+
+      fireEvent.mouseEnter(wrapper);
+      hidePopover.mockClear();
+      showPopover.mockClear();
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+      expect(hidePopover).toHaveBeenCalledTimes(1);
+
+      fireEvent.mouseLeave(wrapper);
+      fireEvent.mouseEnter(wrapper);
+      expect(showPopover).toHaveBeenCalledTimes(1);
+    });
+
+    it('open=true のときは Escape で消えない', () => {
+      render(
+        <Tooltip content="説明" open>
+          <span>ターゲット</span>
+        </Tooltip>
+      );
+      hidePopover.mockClear();
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(hidePopover).not.toHaveBeenCalled();
     });
 
     it('フォーカスで showPopover、ブラーで hidePopover を呼ぶ', () => {

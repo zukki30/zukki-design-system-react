@@ -37,6 +37,17 @@
   font-size: var(--font-size-sm);
   line-height: var(--line-height-default);
 
+  /*
+   * ターゲットとの隙間を透明な領域で埋める。
+   * 埋めないと、吹き出しへポインタを移す途中で mouseleave が起きて消えてしまう（WCAG 1.4.13）
+   */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--zds-tooltip-gap) * -1);
+    z-index: -1;
+  }
+
   /* ---------------------------------------------------------------- 配置 */
   /* anchor() でターゲットの各辺を参照する */
 

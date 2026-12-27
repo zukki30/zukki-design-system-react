@@ -3,6 +3,9 @@ import {
   type ComponentPropsWithRef,
   type CSSProperties,
   type ReactNode,
+  Fragment,
+  cloneElement,
+  isValidElement,
   useEffect,
   useId,
   useRef,
@@ -38,7 +41,10 @@ export type TooltipProps = {
    */
   open?: boolean;
   /**
-   * ツールチップを付与する対象要素
+   * ツールチップを付与する対象要素。
+   *
+   * 説明として読み上げられるよう `aria-describedby` を渡すため、単一の要素を置く。
+   * 自作コンポーネントを置くときは、受け取った `aria-describedby` を DOM 要素まで渡すこと
    */
   children: ReactNode;
 } & Omit<ComponentPropsWithRef<'span'>, 'content'>;
@@ -59,9 +65,10 @@ export const Tooltip = ({
   const popupRef = useRef<HTMLSpanElement>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
   // open が指定されていれば常に表示、未指定ならホバー・フォーカスで表示する
-  const visible = open === true || hovered || focused;
+  const visible = open === true || ((hovered || focused) && !dismissed);
 
   useEffect(() => {
     const el = popupRef.current;
@@ -81,19 +88,48 @@ export const Tooltip = ({
     }
   }, [visible]);
 
+  // Escape で消せるようにする（WCAG 1.4.13）。ホバーだけのときはフォーカスが
+  // ターゲットに無くキーイベントが届かないため、document で受ける
+  useEffect(() => {
+    if (!visible || open === true) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setDismissed(true);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [visible, open]);
+
+  // 外側の span に付けても支援技術はターゲットの説明として扱わないため、ターゲット自身へ渡す
+  const canDescribe =
+    isValidElement<{ 'aria-describedby'?: string }>(children) && children.type !== Fragment;
+  const trigger = canDescribe
+    ? cloneElement(children, {
+        'aria-describedby': clsx(children.props['aria-describedby'], rawId),
+      })
+    : children;
+
   return (
     <span
       className={clsx(styles.tooltip, className)}
       style={{ ...style, anchorName } as CSSProperties}
       data-open={open}
-      aria-describedby={rawId}
-      onMouseEnter={() => setHovered(true)}
+      onMouseEnter={() => {
+        setDismissed(false);
+        setHovered(true);
+      }}
       onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
+      onFocus={() => {
+        setDismissed(false);
+        setFocused(true);
+      }}
       onBlur={() => setFocused(false)}
       {...props}
     >
-      {children}
+      {trigger}
 
       <span
         ref={popupRef}
