@@ -39,13 +39,28 @@
 
   /*
    * ターゲットとの隙間を透明な領域で埋める。
-   * 埋めないと、吹き出しへポインタを移す途中で mouseleave が起きて消えてしまう（WCAG 1.4.13）
+   * 埋めないと、吹き出しへポインタを移す途中で mouseleave が起きて消えてしまう（WCAG 1.4.13）。
+   * ほかの辺へ広げると周囲の要素のクリックを奪うため、ターゲット側の隙間だけを覆う
    */
   &::before {
     content: '';
     position: absolute;
-    inset: calc(var(--zds-tooltip-gap) * -1);
-    z-index: -1;
+  }
+
+  &[data-placement^='top']::before {
+    inset: 100% 0 calc(var(--zds-tooltip-gap) * -1);
+  }
+
+  &[data-placement^='bottom']::before {
+    inset: calc(var(--zds-tooltip-gap) * -1) 0 100%;
+  }
+
+  &[data-placement='left']::before {
+    inset: 0 calc(var(--zds-tooltip-gap) * -1) 0 100%;
+  }
+
+  &[data-placement='right']::before {
+    inset: 0 100% 0 calc(var(--zds-tooltip-gap) * -1);
   }
 
   /* ---------------------------------------------------------------- 配置 */

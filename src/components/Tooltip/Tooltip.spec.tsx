@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { createRef } from 'react';
+import { createRef, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Tooltip } from './Tooltip';
@@ -55,6 +55,27 @@ describe('Tooltip', () => {
 
     const tooltip = screen.getByRole('tooltip', { hidden: true });
     expect(screen.getByText('ターゲット')).toHaveAttribute('aria-describedby', tooltip.id);
+  });
+
+  // 単一の要素でなければ aria-describedby の渡し先が決まらないため、そのまま描画する
+  it.each<[string, ReactNode]>([
+    ['文字列', 'ターゲット'],
+    [
+      'Fragment',
+      <>
+        <span>ターゲット</span>
+      </>,
+    ],
+    ['複数の要素', [<span key="a">ターゲット</span>, <span key="b">補足</span>]],
+  ])('children が%sのときは aria-describedby を付けずに描画する', (_, children) => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { container } = render(<Tooltip content="説明">{children}</Tooltip>);
+
+    expect(screen.getByText('ターゲット')).toBeInTheDocument();
+    expect(container.querySelector('[aria-describedby]')).not.toBeInTheDocument();
+    // Fragment へ属性を渡すと React が警告を出す
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 
   it('対象要素が持つ aria-describedby を残して id を足す', () => {
