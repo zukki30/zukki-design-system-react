@@ -76,3 +76,11 @@ export const readCompoundParts = (): Map<string, string[]> => {
 
   return compounds;
 };
+
+/**
+ * パーツを個別に公開するときの名前（`Card` の `Body` なら `CardBody`）。
+ *
+ * Server Component では `Card.Body` が undefined になるため、パーツは個別名でも公開する。
+ * 名前の規則をここに置き、ガイドの生成と検査で同じものを使う
+ */
+export const partExportName = (compound: string, part: string) => `${compound}${part}`;

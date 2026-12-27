@@ -10,7 +10,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
-import { ROOT, readComponentNames, readCompoundParts, readIconNames } from './lib/sources';
+import {
+  ROOT,
+  partExportName,
+  readComponentNames,
+  readCompoundParts,
+  readIconNames,
+} from './lib/sources';
 
 const DIST = join(ROOT, 'dist');
 
@@ -81,6 +87,14 @@ check('ESM に React 実装が混入していない', countOf(esm, 'useSyncExter
 check('CJS に React 実装が混入していない', countOf(cjs, 'useSyncExternalStore') === 0, '');
 check('ESM が react を import している', /from\s*["']react["']/.test(esm), '');
 check('CJS が react を require している', /require\(\s*["']react["']\s*\)/.test(cjs), '');
+
+// 'use client' が無いと Server Component からの import で利用側のビルドが落ちる。
+// ディレクティブとして効くのは最初の文より前にあるときだけなので、
+// 含まれているかではなく先頭にあるかを見る
+const startsWithUseClient = (code: string) => /^(["'])use client\1\s*(;|\n)/.test(code);
+
+check("ESM の先頭に 'use client' がある", startsWithUseClient(esm), '');
+check("CJS の先頭に 'use client' がある", startsWithUseClient(cjs), '');
 
 // 3. 型宣言が @/ エイリアスを残していない（利用側で解決できなくなる）
 const dts = read('main.d.ts');
@@ -217,6 +231,12 @@ check(
 // name と exports があれば効くため、symlink も一時的な install も要らない
 const componentNames = readComponentNames();
 
+// compound components のパーツ。`Card.Body` と `CardBody` の両方の形で公開する
+const compoundParts = readCompoundParts();
+const parts = [...compoundParts].flatMap(([compound, names]) =>
+  names.map((part) => ({ compound, part, exportName: partExportName(compound, part) }))
+);
+
 const probeDir = join(ROOT, '.tmp', 'probes');
 mkdirSync(probeDir, { recursive: true });
 
@@ -229,6 +249,11 @@ const generatedProbe = [
   ...propsTypes.map((t, i) => `type _${i} = ${t};`),
   '',
   `export type Probe = [${propsTypes.map((_, i) => `_${i}`).join(', ')}];`,
+  '',
+  // パーツは値なので typeof で参照する。型宣言から漏れていれば解決できずに落ちる
+  `export type Parts = [\n${parts
+    .map(({ exportName }) => `  typeof import('${pkg.name}').${exportName},`)
+    .join('\n')}\n];`,
   '',
 ].join('\n');
 
@@ -281,7 +306,7 @@ try {
 }
 
 check(
-  `${componentNames.length} コンポーネントの Props 型と CSS の import が利用側から解決できる`,
+  `${componentNames.length} コンポーネントの Props 型・${parts.length} パーツの個別名・CSS の import が利用側から解決できる`,
   typeProbeOk,
   typeProbeOk ? '' : '下記参照'
 );
@@ -297,14 +322,38 @@ if (!typeProbeOk) {
   );
 }
 
+// 型宣言は実装と別に出力されるため、型が解決できても値があるとは限らない。
+// ESM と CJS を実際に読み込み、個別名が `Card.Body` と同じものを指すことまで確かめる。
+// 読み込み自体に失敗したときは例外で止まる
+const nodeRequire = createRequire(import.meta.url);
+
+const modules = {
+  ESM: (await import(pkg.name)) as Record<string, unknown>,
+  CJS: nodeRequire(pkg.name) as Record<string, unknown>,
+};
+
+for (const [format, exported] of Object.entries(modules)) {
+  const missingParts = parts.filter(({ compound, part, exportName }) => {
+    const root = exported[compound] as Record<string, unknown> | undefined;
+
+    return exported[exportName] === undefined || exported[exportName] !== root?.[part];
+  });
+
+  check(
+    `${format} が compound components の全パーツを個別名でも公開している`,
+    parts.length > 0 && missingParts.length === 0,
+    missingParts.length === 0
+      ? `${parts.length} 件`
+      : `不足: ${missingParts.map(({ exportName }) => exportName).join(', ')}`
+  );
+}
+
 // 8. 利用側エージェント向けのガイドが、exports のサブパスから解決できる。
 //
 // README が案内しているのは node_modules の実パスだが、そちらはレイアウトに
 // 依存するため、パスが変わらない経路として exports のエントリも維持している。
 // ファイル自体は出力されているので、「AGENTS.md がある」の検査では
 // exports から外れたことに気づけない
-const nodeRequire = createRequire(import.meta.url);
-
 const resolvesFromExports = (specifier: string) => {
   try {
     nodeRequire.resolve(specifier);
@@ -366,7 +415,7 @@ check(
 
 // ガイドの「合成」列はソースから生成されるが、README の「（合成）」は手書きなので
 // 書き忘れうる。行ごとに突き合わせて、印の付け忘れと付けすぎの両方を見る
-const compoundNames = [...readCompoundParts().keys()];
+const compoundNames = [...compoundParts.keys()];
 
 const mismarked = componentNames.filter((name) => {
   const row = readme.split('\n').find((line) => line.startsWith(`| \`${name}\` |`));

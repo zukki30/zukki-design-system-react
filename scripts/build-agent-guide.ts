@@ -16,7 +16,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ROOT, readComponentNames, readCompoundParts, readIconNames } from './lib/sources';
+import {
+  ROOT,
+  partExportName,
+  readComponentNames,
+  readCompoundParts,
+  readIconNames,
+} from './lib/sources';
 
 const TEMPLATE = join(ROOT, 'docs', 'agent-guide.template.md');
 const OUTPUT = join(ROOT, 'dist', 'AGENTS.md');
@@ -82,11 +88,14 @@ const componentTable = [
 const compoundNames = [...compoundParts.keys()].map((name) => `\`${name}\``).join(' / ');
 
 const compoundPartsTable = [
-  '| ルート | パーツ |',
-  '| --- | --- |',
-  ...[...compoundParts].map(
-    ([name, parts]) => `| \`${name}\` | ${parts.map((part) => `\`${name}.${part}\``).join(' / ')} |`
-  ),
+  '| ルート | パーツ | 個別名 |',
+  '| --- | --- | --- |',
+  ...[...compoundParts].map(([name, parts]) => {
+    const dotted = parts.map((part) => `\`${name}.${part}\``).join(' / ');
+    const individual = parts.map((part) => `\`${partExportName(name, part)}\``).join(' / ');
+
+    return `| \`${name}\` | ${dotted} | ${individual} |`;
+  }),
 ].join('\n');
 
 const iconNames = readIconNames();

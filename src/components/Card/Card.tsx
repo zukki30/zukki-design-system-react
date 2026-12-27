@@ -62,7 +62,7 @@ export type CardImageProps = ComponentPropsWithRef<'div'>;
 /**
  * カード上部の画像領域。img 要素などを children に渡す
  */
-const CardImage = ({ className, ...props }: CardImageProps) => {
+export const CardImage = ({ className, ...props }: CardImageProps) => {
   return <div {...props} className={clsx(styles.card__image, className)} />;
 };
 
@@ -71,7 +71,7 @@ export type CardHeaderProps = ComponentPropsWithRef<'div'>;
 /**
  * カードのヘッダー。Card.Title / Card.Action を任意の組み合わせで配置できる
  */
-const CardHeader = ({ className, ...props }: CardHeaderProps) => {
+export const CardHeader = ({ className, ...props }: CardHeaderProps) => {
   // 余白は data-size から CSS が引く。ここで context を読むのは、
   // <Card> の外側で使われたことを早期に知らせるため
   useCardContext();
@@ -111,7 +111,7 @@ export type CardTitleProps = {
  * `overflow: hidden` がかかるため、内部に配置した要素のフォーカスリングは切られうる。
  * 見出しとしての意味付けが必要な場合は `level` を指定する
  */
-const CardTitle = ({ level, className, ref, ...props }: CardTitleProps) => {
+export const CardTitle = ({ level, className, ref, ...props }: CardTitleProps) => {
   // level 未指定のときは見出しの意味付けをせず div で描画する。
   // 描画するタグが level で変わるため、JSX ではなく createElement で組み立てる
   // （JSX にすると大文字始まりの変数になり、レンダーごとにコンポーネントを
@@ -128,7 +128,7 @@ export type CardActionProps = ComponentPropsWithRef<'div'>;
 /**
  * ヘッダー右側に置く補足要素（リンクなど）。Card.Title の有無に依存しない
  */
-const CardAction = ({ className, ...props }: CardActionProps) => {
+export const CardAction = ({ className, ...props }: CardActionProps) => {
   return <div {...props} className={clsx(styles.card__action, className)} />;
 };
 
@@ -137,7 +137,7 @@ export type CardBodyProps = ComponentPropsWithRef<'div'>;
 /**
  * カード本文
  */
-const CardBody = ({ className, ...props }: CardBodyProps) => {
+export const CardBody = ({ className, ...props }: CardBodyProps) => {
   // 余白は data-size から CSS が引く。ここで context を読むのは、
   // <Card> の外側で使われたことを早期に知らせるため
   useCardContext();
@@ -150,7 +150,7 @@ export type CardFooterProps = ComponentPropsWithRef<'div'>;
 /**
  * カードのフッター
  */
-const CardFooter = ({ className, ...props }: CardFooterProps) => {
+export const CardFooter = ({ className, ...props }: CardFooterProps) => {
   // 余白は data-size から CSS が引く。ここで context を読むのは、
   // <Card> の外側で使われたことを早期に知らせるため
   useCardContext();

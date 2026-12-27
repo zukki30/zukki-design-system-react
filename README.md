@@ -179,6 +179,27 @@ export const SubmitButton = (props: Omit<ButtonProps, 'type'>) => (
 );
 ```
 
+### Server Component で使う場合
+
+配布物の先頭に `'use client'` が付いているため、Next.js の App Router などの Server Component からそのまま import できる。**ただし compound components のパーツは、`Card.Body` ではなく `CardBody` のような個別名で使う。** Server Component では `Card.Body` が `undefined` になり、描画に失敗する（型エラーにはならない）。
+
+```tsx
+import { Button, Card, CardBody } from '@zukki30/zukki-design-system';
+
+export default function Page() {
+  return (
+    <Card>
+      <CardBody>本文</CardBody>
+      <Button>保存</Button>
+    </Card>
+  );
+}
+```
+
+個別名は、すべてのパーツで「ルート名 + パーツ名」になっている（`Dialog.Title` なら `DialogTitle`）。`'use client'` を書いたファイルの中では、どちらの形も使える。
+
+`onClose` などの関数を渡す場合や、フック・`iconNames` を使う場合は、利用側のファイルに `'use client'` を書く。
+
 ### AI エージェントで使う場合
 
 型から読み取れないこと（CSS の import が必須であること・compound components の組み方・アイコン名の一覧・やりがちな間違い）をまとめたガイドを配布物に同梱している。**エージェントが `node_modules` を自力で探すとは限らないため、利用側の設定ファイルから読み込ませる。**

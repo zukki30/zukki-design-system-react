@@ -35,6 +35,12 @@ export default defineConfig({
     rollupOptions: {
       // React は利用側のものを使う。同梱すると二重に読み込まれ Invalid hook call になる
       external: ['react', 'react-dom', 'react/jsx-runtime'],
+      output: {
+        // Next.js などの Server Component から import できるようにする。
+        // 無いとサーバー側で createContext などが評価され、利用側のビルドが落ちる。
+        // ソースに書いたディレクティブはバンドルで落ちるため、成果物の先頭へ付ける
+        banner: "'use client';",
+      },
     },
   },
 });
