@@ -85,6 +85,12 @@
   &:checked + .radio__box .radio__dot {
     opacity: 1;
   }
+
+  @media (forced-colors: active) {
+    &:disabled + .radio__box .radio__dot {
+      background-color: GrayText;
+    }
+  }
 }
 
 .radio__box {
@@ -119,6 +125,11 @@
   border-radius: var(--border-radius-full);
   background-color: currentcolor;
   opacity: 0;
+
+  /* 強制配色では背景色が上書きされてドットが消えるため、システムカラーで描く */
+  @media (forced-colors: active) {
+    background-color: CanvasText;
+  }
 }
 
 .radio__label {
