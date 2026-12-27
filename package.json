@@ -73,7 +73,7 @@
   },
   "author": "",
   "license": "MIT",
-  "packageManager": "pnpm@10.33.0",
+  "packageManager": "pnpm@10.34.10",
   "dependencies": {
     "clsx": "^2.1.1"
   },

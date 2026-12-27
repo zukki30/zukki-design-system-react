@@ -3,4 +3,4 @@
 # メジャーを上げるときは .github/dependabot.yml で ignore している
 # @types/node のメジャーも揃えること
 node = "24.22.1"
-pnpm = "10.33.0"
+pnpm = "10.34.10"
