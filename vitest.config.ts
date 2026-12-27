@@ -68,6 +68,14 @@ const storybookProject = (name: string, theme: 'light' | 'dark') => ({
   },
 });
 
+/**
+ * 強制配色（Windows のハイコントラストなど）での見え方を確かめるテスト。
+ *
+ * 背景色が上書きされる挙動は jsdom に無く、axe-core も検査しないため、
+ * 実ブラウザを `forcedColors: 'active'` で起動して計算後の色を比べる
+ */
+const FORCED_COLORS_SPEC = '**/*.forced-colors.spec.tsx';
+
 export default defineConfig({
   test: {
     // カバレッジはプロジェクト単位では指定できないためルートに置く
@@ -86,7 +94,20 @@ export default defineConfig({
           environment: 'jsdom',
           setupFiles: ['./test/setup.ts'],
           css: true,
-          exclude: [...configDefaults.exclude, 'e2e/*'],
+          exclude: [...configDefaults.exclude, 'e2e/*', FORCED_COLORS_SPEC],
+        },
+      },
+      {
+        extends: './vite.config.ts',
+        test: {
+          name: 'forced-colors',
+          include: [FORCED_COLORS_SPEC],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({ contextOptions: { forcedColors: 'active' } }),
+            instances: [{ browser: 'chromium' as const }],
+          },
         },
       },
       storybookProject('a11y-light', 'light'),

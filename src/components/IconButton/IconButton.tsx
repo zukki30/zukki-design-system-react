@@ -82,6 +82,8 @@ export const IconButton = ({
   // 活性化もここで止める。disabled にはせず、フォーカス位置は保持する
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (loading) {
+      // type="submit" のときは、フォームの送信（既定動作）も止めないと二重送信になる
+      event.preventDefault();
       return;
     }
 

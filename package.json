@@ -68,7 +68,7 @@
     "test:watch": "vitest --project unit",
     "test:ui": "vitest --ui --project unit",
     "test:coverage": "vitest run --project unit --coverage",
-    "test:a11y": "vitest run --project a11y-light --project a11y-dark",
+    "test:a11y": "vitest run --project a11y-light --project a11y-dark --project forced-colors",
     "chromatic": "npx chromatic"
   },
   "author": "",

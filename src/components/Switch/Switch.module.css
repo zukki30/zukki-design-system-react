@@ -94,6 +94,24 @@
   &:disabled + .switch__track .switch__thumb {
     background-color: var(--color-switch-icon-disabled);
   }
+
+  /* 強制配色では背景色が上書きされて状態が消えるため、システムカラーで描き分ける */
+  @media (forced-colors: active) {
+    /* 上の :hover / :disabled のルールに詳細度で負けないよう、状態ごとに並べる */
+    &:checked + .switch__track,
+    &:checked:hover:not(:disabled) + .switch__track,
+    &:disabled:checked + .switch__track {
+      background-color: Highlight;
+    }
+
+    &:checked + .switch__track .switch__thumb {
+      background-color: HighlightText;
+    }
+
+    &:disabled + .switch__track .switch__thumb {
+      background-color: GrayText;
+    }
+  }
 }
 
 .switch__track {
@@ -110,6 +128,12 @@
   @media (prefers-reduced-motion: reduce) {
     transition: none;
     animation: none;
+  }
+
+  /* 背景色で見分けられない強制配色では、トラックの輪郭を線で示す */
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
   }
 }
 
@@ -132,6 +156,10 @@
   @media (prefers-reduced-motion: reduce) {
     transition: none;
     animation: none;
+  }
+
+  @media (forced-colors: active) {
+    background-color: CanvasText;
   }
 }
 
