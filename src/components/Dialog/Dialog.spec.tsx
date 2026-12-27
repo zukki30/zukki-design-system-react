@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -346,6 +346,28 @@ describe('Dialog', () => {
       expect(handleClose).not.toHaveBeenCalled();
     });
 
+    // 文字を選択してオーバーレイ上で離すと、click の target は共通の祖先である dialog になる
+    it('内側で押し始めて外側で離したときは閉じない', () => {
+      const handleClose = vi.fn();
+      const handlePointerDown = vi.fn();
+      render(
+        <Dialog open onClose={handleClose} onPointerDown={handlePointerDown}>
+          <Dialog.Body>本文テキスト</Dialog.Body>
+        </Dialog>
+      );
+      const dialogElement = screen.getByRole('dialog');
+
+      fireEvent.pointerDown(screen.getByText('本文テキスト'));
+      fireEvent.click(dialogElement);
+      expect(handleClose).not.toHaveBeenCalled();
+
+      // 次にオーバーレイを押したときは通常どおり閉じる
+      fireEvent.pointerDown(dialogElement);
+      fireEvent.click(dialogElement);
+      expect(handleClose).toHaveBeenCalledTimes(1);
+      expect(handlePointerDown).toHaveBeenCalledTimes(2);
+    });
+
     it('onClose 未指定でも例外にならない', () => {
       render(
         <Dialog open>
@@ -464,6 +486,20 @@ describe('Dialog', () => {
       // DOM と open prop が食い違わないこと（食い違うと開き直せなくなる）
       expect(dialogElement).toHaveAttribute('open');
       expect(HTMLDialogElement.prototype.close).not.toHaveBeenCalled();
+    });
+
+    // Escape を連打すると、ブラウザは cancel を止めさせずに閉じて close だけを発火する
+    it('強制的に閉じられても open が true のままなら開き直す', () => {
+      render(
+        <Dialog open onClose={() => {}}>
+          <Dialog.Body>本文</Dialog.Body>
+        </Dialog>
+      );
+      const dialogElement = screen.getByRole<HTMLDialogElement>('dialog');
+
+      act(() => dialogElement.close());
+
+      expect(dialogElement).toHaveAttribute('open');
     });
 
     it('open=false のまま閉じたときは onClose を呼ばない', () => {

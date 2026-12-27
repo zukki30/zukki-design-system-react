@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ComponentProps, type ReactNode, useState } from 'react';
+import { expect, within } from 'storybook/test';
 
 import { Button } from '../Button';
 
@@ -277,4 +278,25 @@ export const KeepOpenOnOverlayClick: Story = {
       <Dialog.Body>{bodyText}</Dialog.Body>
     </DialogDemo>
   ),
+};
+
+/**
+ * 長いタイトルは折り返し、閉じるボタンをはみ出させない。
+ * レイアウトは jsdom で検証できないため、実ブラウザで動くここで確認する
+ */
+export const LongTitle: Story = {
+  render: () => (
+    <DialogDemo defaultOpen>
+      <Dialog.Header>
+        <Dialog.Title>{'とても長いタイトル'.repeat(8)}</Dialog.Title>
+        <Dialog.Close />
+      </Dialog.Header>
+      <Dialog.Body>{bodyText}</Dialog.Body>
+    </DialogDemo>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = await within(canvasElement).findByRole('dialog');
+
+    await expect(dialog.scrollWidth).toBeLessThanOrEqual(dialog.clientWidth);
+  },
 };

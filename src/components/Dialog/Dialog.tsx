@@ -3,6 +3,7 @@ import {
   type ComponentProps,
   type ComponentPropsWithRef,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
   type SyntheticEvent,
   createElement,
@@ -10,6 +11,7 @@ import {
   useId,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 
 import { useIdRegistry } from '@/hooks/useIdRegistry';
@@ -96,6 +98,7 @@ export function Dialog({
   ref,
   // 内部でオーバーレイクリックの判定に使うため、利用側の指定を潰さないよう合成する
   onClick,
+  onPointerDown,
   // ラベル付けは外部の見出しを指したい場合があるため、利用側から上書きできるようにする
   'aria-labelledby': ariaLabelledBy,
   ...props
@@ -110,6 +113,10 @@ export function Dialog({
   // onClose はインライン関数で渡されるのが一般的で、そのまま依存にすると context が毎レンダー
   // 作り直されて memo 化が効かない。最新の onClose を ref 経由で読み、close の参照を固定する
   const onCloseRef = useRef(onClose);
+  // 押し始めがダイアログの内側だったか（オーバーレイクリックの判定に使う）
+  const pressedInsideRef = useRef(false);
+  // open が変わらないまま DOM だけ閉じたときに、下の同期 effect を再実行させるためのキー
+  const [syncKey, setSyncKey] = useState(0);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -127,7 +134,14 @@ export function Dialog({
     } else if (!open && dialogElement.open) {
       dialogElement.close();
     }
-  }, [open]);
+  }, [open, syncKey]);
+
+  // 本文の文字を選択してオーバーレイ上で離すと、click の target は dialog 自身になる。
+  // オーバーレイのクリックと区別するため、押し始めの位置を記録する
+  const handlePointerDown = (event: PointerEvent<HTMLDialogElement>) => {
+    onPointerDown?.(event);
+    pressedInsideRef.current = event.target !== dialogRef.current;
+  };
 
   // 利用側の onClick を潰さずに、実行後へオーバーレイクリックの処理を足す
   const handleClick = (event: MouseEvent<HTMLDialogElement>) => {
@@ -139,7 +153,7 @@ export function Dialog({
     }
 
     // ダイアログ要素自身（＝オーバーレイ領域）がクリックされたときのみ閉じる
-    if (closeOnOverlayClick && event.target === dialogRef.current) {
+    if (closeOnOverlayClick && !pressedInsideRef.current && event.target === dialogRef.current) {
       onClose?.();
     }
   };
@@ -155,7 +169,8 @@ export function Dialog({
 
   // 実際に閉じたことの通知はネイティブの close イベントで拾う。
   // Escape は上の handleCancel で open 経由に寄せてあるため、ここに来るのは
-  // <form method="dialog"> の送信と、ref から直接 close() を呼ばれた場合
+  // <form method="dialog"> の送信、ref から直接 close() を呼ばれた場合、そして Escape の連打
+  // （ブラウザは操作を挟まない 2 回目以降の Escape で cancel を止めさせず、強制的に閉じる）
   const handleNativeClose = () => {
     // open が false のまま閉じたときは、利用側の指示に従って閉じただけなので通知しない。
     // すべての閉じる経路は onClose → open=false → close() と流れるため、
@@ -165,6 +180,8 @@ export function Dialog({
     }
 
     onClose?.();
+    // onClose を受けても open が true のままなら、開いた状態へ戻す
+    setSyncKey((key) => key + 1);
   };
 
   // context の値は全サブコンポーネントの再レンダー要因になるため memo 化する。
@@ -193,6 +210,7 @@ export function Dialog({
         aria-labelledby={ariaLabelledBy ?? (titleIds.length > 0 ? titleIds.join(' ') : undefined)}
         onClose={handleNativeClose}
         onCancel={handleCancel}
+        onPointerDown={handlePointerDown}
         onClick={handleClick}
       >
         {children}
