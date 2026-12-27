@@ -71,8 +71,9 @@ export type DialogProps = {
  * 合成して組み立てる。閉じるボタンやフッターの有無は、描画するかどうかで表現する
  *
  * **開閉は必ず `open` prop で制御すること。**
- * 転送された `ref` から `showModal()` / `close()` を直接呼ぶと、`open` prop と実際の
- * 表示状態が食い違い、以降の `open` の変化が同期されなくなる。
+ * 転送された `ref` から `showModal()` / `close()` を直接呼ばないこと。
+ * `close()` は `onClose` を呼び、`open` が `true` のままなら開き直す。
+ * `open` が `false` のときに `showModal()` を呼ぶと、`open` と実際の表示状態が食い違ったままになる。
  * `ref` はフォーカス制御など、開閉以外の用途に使う
  *
  * @example

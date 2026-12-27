@@ -488,7 +488,7 @@ describe('Dialog', () => {
       expect(HTMLDialogElement.prototype.close).not.toHaveBeenCalled();
     });
 
-    // Escape を連打すると、ブラウザは cancel を止めさせずに閉じて close だけを発火する
+    // Escape を連打すると、ブラウザは cancel を止めさせずに閉じ、close を発火する
     it('強制的に閉じられても open が true のままなら開き直す', () => {
       render(
         <Dialog open onClose={() => {}}>
