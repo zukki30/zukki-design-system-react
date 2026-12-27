@@ -114,6 +114,25 @@ describe('Button', () => {
   });
 
   it.each([
+    [true, 0],
+    [false, 1],
+  ])('type="submit" で loading=%s のとき、送信は %i 回起きる', (loading, times) => {
+    const handleSubmit = vi.fn((event: Event) => event.preventDefault());
+    const { container } = render(
+      <form>
+        <Button type="submit" loading={loading}>
+          送信
+        </Button>
+      </form>
+    );
+    container.querySelector('form')?.addEventListener('submit', handleSubmit);
+
+    fireEvent.click(screen.getByRole('button', { name: '送信' }));
+
+    expect(handleSubmit).toHaveBeenCalledTimes(times);
+  });
+
+  it.each([
     ['sm', '14px'],
     ['md', '24px'],
   ] as const satisfies ReadonlyArray<readonly [ButtonSize, string]>)(

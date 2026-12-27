@@ -149,6 +149,22 @@ describe('IconButton', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it('type="submit" でも loading のときはフォームを送信しない', () => {
+    const handleSubmit = vi.fn((event: Event) => event.preventDefault());
+    const { container } = render(
+      <form>
+        <IconButton aria-label="送信" type="submit" loading>
+          {icon}
+        </IconButton>
+      </form>
+    );
+    container.querySelector('form')?.addEventListener('submit', handleSubmit);
+
+    fireEvent.click(screen.getByRole('button', { name: '送信' }));
+
+    expect(handleSubmit).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['primary', 'dark'],
     ['secondary', 'dark'],
