@@ -452,6 +452,23 @@ describe('Dialog', () => {
       expect(handleClose).toHaveBeenCalledTimes(1);
     });
 
+    // Escape を連打すると cancel は cancelable=false になり、止められないまま close まで進む
+    it('止められない cancel（cancelable=false）→ close でも onClose は 1 回だけ呼ばれる', () => {
+      const handleClose = vi.fn();
+      render(
+        <Dialog open onClose={handleClose}>
+          <Dialog.Body>本文</Dialog.Body>
+        </Dialog>
+      );
+      const dialogElement = screen.getByRole<HTMLDialogElement>('dialog');
+
+      fireEvent(dialogElement, new Event('cancel', { bubbles: false, cancelable: false }));
+      expect(handleClose).not.toHaveBeenCalled();
+
+      fireEvent(dialogElement, new Event('close'));
+      expect(handleClose).toHaveBeenCalledTimes(1);
+    });
+
     // Escape だけ「閉じるのを取りやめる」手段が無いと、DOM だけ閉じて open が変化せず、
     // 同期 effect（[open] 依存）も再実行されないため以降その Dialog を開き直せなくなる
     it('Escape で onClose を受けても open を true のままにすれば閉じない', () => {
