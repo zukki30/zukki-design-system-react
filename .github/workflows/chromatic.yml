@@ -61,7 +61,7 @@ jobs:
       # Storybook のビルドは action が package.json の build-storybook を実行する。
       # バージョンは移動タグ（v18）で追い、メジャーの更新は Dependabot の
       # github-actions グループで上がってくる
-      - uses: chromaui/action@v18
+      - uses: chromaui/action@v19
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
 
