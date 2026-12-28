@@ -68,15 +68,15 @@
     },
     "primary": {
       "default": {
-        "value": "#3587f3",
+        "value": "#0e70f1",
         "type": "color"
       },
       "hover": {
-        "value": "#5b9ef5",
+        "value": "#0c5eca",
         "type": "color"
       },
       "selected": {
-        "value": "#82b4f8",
+        "value": "#0a4ca4",
         "type": "color"
       },
       "disabled": {
@@ -84,7 +84,7 @@
         "type": "color"
       },
       "strong": {
-        "value": "#5b9ef5",
+        "value": "#0c5eca",
         "type": "color"
       },
       "subtle": {
@@ -98,11 +98,11 @@
     },
     "secondary": {
       "default": {
-        "value": "#898e99",
+        "value": "#6b7280",
         "type": "color"
       },
       "strong": {
-        "value": "#a6aab3",
+        "value": "#565b66",
         "type": "color"
       },
       "subtle": {
@@ -110,15 +110,15 @@
         "type": "color"
       },
       "hover": {
-        "value": "#a6aab3",
+        "value": "#565b66",
         "type": "color"
       },
       "selected": {
-        "value": "#c4c7cc",
+        "value": "#40444d",
         "type": "color"
       },
       "disabled": {
-        "value": "#c4c7cc",
+        "value": "#a6aab3",
         "type": "color"
       },
       "text": {
@@ -128,11 +128,11 @@
     },
     "success": {
       "default": {
-        "value": "#01a714",
+        "value": "#018610",
         "type": "color"
       },
       "strong": {
-        "value": "#2bb93b",
+        "value": "#01640c",
         "type": "color"
       },
       "subtle": {
@@ -140,15 +140,15 @@
         "type": "color"
       },
       "hover": {
-        "value": "#2bb93b",
+        "value": "#01640c",
         "type": "color"
       },
       "selected": {
-        "value": "#54ca62",
+        "value": "#004308",
         "type": "color"
       },
       "disabled": {
-        "value": "#7edc88",
+        "value": "#2bb93b",
         "type": "color"
       },
       "text": {
@@ -158,11 +158,11 @@
     },
     "failure": {
       "default": {
-        "value": "#f23434",
+        "value": "#c80c0c",
         "type": "color"
       },
       "strong": {
-        "value": "#f45a5a",
+        "value": "#a20a0a",
         "type": "color"
       },
       "subtle": {
@@ -170,11 +170,11 @@
         "type": "color"
       },
       "hover": {
-        "value": "#f45a5a",
+        "value": "#a20a0a",
         "type": "color"
       },
       "selected": {
-        "value": "#f78181",
+        "value": "#7b0707",
         "type": "color"
       },
       "disabled": {
@@ -218,11 +218,11 @@
     },
     "info": {
       "default": {
-        "value": "#3587f3",
+        "value": "#0e70f1",
         "type": "color"
       },
       "strong": {
-        "value": "#5b9ef5",
+        "value": "#0c5eca",
         "type": "color"
       },
       "subtle": {
@@ -230,15 +230,15 @@
         "type": "color"
       },
       "hover": {
-        "value": "#5b9ef5",
+        "value": "#0c5eca",
         "type": "color"
       },
       "selected": {
-        "value": "#82b4f8",
+        "value": "#0a4ca4",
         "type": "color"
       },
       "disabled": {
-        "value": "#82b4f8",
+        "value": "#5b9ef5",
         "type": "color"
       },
       "text": {
@@ -248,11 +248,11 @@
     },
     "profile": {
       "default": {
-        "value": "#22c55e",
+        "value": "#147638",
         "type": "color"
       },
       "strong": {
-        "value": "#4ad07b",
+        "value": "#0e4f26",
         "type": "color"
       },
       "subtle": {
@@ -260,15 +260,15 @@
         "type": "color"
       },
       "hover": {
-        "value": "#4ad07b",
+        "value": "#0e4f26",
         "type": "color"
       },
       "selected": {
-        "value": "#72db99",
+        "value": "#0a3b1c",
         "type": "color"
       },
       "disabled": {
-        "value": "#9be5b6",
+        "value": "#22c55e",
         "type": "color"
       },
       "text": {
@@ -278,11 +278,11 @@
     },
     "works": {
       "default": {
-        "value": "#14b8a6",
+        "value": "#0c6e64",
         "type": "color"
       },
       "strong": {
-        "value": "#3ac5b6",
+        "value": "#084a42",
         "type": "color"
       },
       "subtle": {
@@ -290,15 +290,15 @@
         "type": "color"
       },
       "hover": {
-        "value": "#3ac5b6",
+        "value": "#084a42",
         "type": "color"
       },
       "selected": {
-        "value": "#60d2c6",
+        "value": "#063732",
         "type": "color"
       },
       "disabled": {
-        "value": "#85e0d5",
+        "value": "#14b8a6",
         "type": "color"
       },
       "text": {
@@ -308,11 +308,11 @@
     },
     "outputs": {
       "default": {
-        "value": "#0ea5e9",
+        "value": "#08638c",
         "type": "color"
       },
       "strong": {
-        "value": "#3db6ed",
+        "value": "#06425d",
         "type": "color"
       },
       "subtle": {
@@ -320,15 +320,15 @@
         "type": "color"
       },
       "hover": {
-        "value": "#3db6ed",
+        "value": "#06425d",
         "type": "color"
       },
       "selected": {
-        "value": "#6bc8f2",
+        "value": "#043246",
         "type": "color"
       },
       "disabled": {
-        "value": "#9ad9f6",
+        "value": "#0ea5e9",
         "type": "color"
       },
       "text": {
@@ -576,7 +576,7 @@
     },
     "textOnAccent": {
       "default": {
-        "value": "#15171a",
+        "value": "#ffffff",
         "type": "color"
       }
     },
