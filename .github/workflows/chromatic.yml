@@ -59,7 +59,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # Storybook のビルドは action が package.json の build-storybook を実行する。
-      # バージョンは移動タグ（v18）で追い、メジャーの更新は Dependabot の
+      # バージョンは移動タグ（メジャー番号だけの指定）で追い、メジャーの更新は Dependabot の
       # github-actions グループで上がってくる
       - uses: chromaui/action@v19
         with:
