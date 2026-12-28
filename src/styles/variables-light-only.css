@@ -93,11 +93,11 @@
   --color-input-background-default: #ffffff;
   --color-input-background-disabled: #f0f1f2;
   --color-input-background-error: #fee2e2;
-  --color-input-border-default: #a6aab3;
+  --color-input-border-default: #6b7280;
   --color-input-border-hover: #0e70f1;
   --color-input-border-disabled: #c4c7cc;
-  --color-input-border-error: #f78181;
-  --color-input-border-error-hover: #ef0e0e;
+  --color-input-border-error: #ef0e0e;
+  --color-input-border-error-hover: #c80c0c;
   --color-input-spin-button-background-default: #ffffff;
   --color-input-spin-button-background-hover: #e1e3e6;
   --color-text-on-failure-default: #c80c0c;
@@ -108,7 +108,7 @@
   --color-checkbox-radio-background-checked-disabled: #c4c7cc;
   --color-checkbox-radio-border-disabled: #c4c7cc;
   --color-checkbox-radio-border-hover: #0e70f1;
-  --color-checkbox-radio-border-default: #a6aab3;
+  --color-checkbox-radio-border-default: #6b7280;
   --color-checkbox-radio-border-checked-disabled: #c4c7cc;
   --color-checkbox-radio-border-checked-hover: #5b9ef5;
   --color-checkbox-radio-border-checked: #0e70f1;
@@ -117,8 +117,8 @@
   --color-checkbox-radio-icon-disabled: #f0f1f2;
   --color-switch-icon-default: #ffffff;
   --color-switch-icon-disabled: #f0f1f2;
-  --color-switch-background-default: #a6aab3;
-  --color-switch-background-hover: #e1e3e6;
+  --color-switch-background-default: #6b7280;
+  --color-switch-background-hover: #565b66;
   --color-switch-background-disabled: #c4c7cc;
   --color-switch-background-checked-hover: #5b9ef5;
   --color-switch-background-checked: #0e70f1;
