@@ -163,6 +163,12 @@ export function Dialog({
   // 止めないと、利用側が onClose を受けて「まだ閉じない」と判断し open を true のままにしたとき、
   // DOM だけ閉じているのに open が変化せず、同期 effect も再実行されないため開き直せなくなる
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    // Escape の連打などでブラウザが強制的に閉じるときの cancel は止められず、続けて close が発火する。
+    // ここでも通知すると 1 回の操作で onClose が 2 回呼ばれるため、handleNativeClose に任せる
+    if (!event.cancelable) {
+      return;
+    }
+
     event.preventDefault();
 
     onClose?.();
