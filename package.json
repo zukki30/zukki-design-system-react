@@ -113,7 +113,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "storybook": "^11.0.7",
-    "style-dictionary": "^5.8.0",
+    "style-dictionary": "^5.8.1",
     "token-transformer": "^0.0.33",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
