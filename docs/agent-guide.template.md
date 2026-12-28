@@ -209,3 +209,26 @@ export default defineConfig({
 設定が難しい場合は、値が解決済みの `styles-light.css` / `styles-dark.css` を使ってください。こちらはビルド設定に左右されません。
 
 対応ブラウザの下限は Chrome / Edge 123、Safari 17.5、Firefox 120 です。
+
+## 8. フォント
+
+**フォントは配布物に含まれていません。`styles.css` を読み込んでも Web フォントは読み込まれない**ため、利用側で用意します。アプリの `head` に次を書いてください。
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=Lato:wght@400;700&display=swap"
+  rel="stylesheet"
+/>
+```
+
+| CSS 変数 | フォント | 代替 | 用途 |
+| --- | --- | --- | --- |
+| `--font-family-default` | `BIZ UDPGothic` | `sans-serif` | 既定の文字 |
+| `--font-family-number` | `Lato` | `sans-serif` | 数値（`InputNumber` の入力欄と `Steps` の番号） |
+| `--font-family-mintyo` | `BIZ UDPMincho` | `serif` | 明朝体。コンポーネントは使わないため、自分で参照しないなら読み込みは不要 |
+
+- **名前に `P` が付くプロポーショナル版です。** `BIZ UDGothic` / `BIZ UDMincho`（`P` なし）は等幅の別フォントで、読み込んでも適用されません
+- 使う太さは 400（`--font-weight-normal`）と 700（`--font-weight-bold`）の 2 つです
+- 読み込まない場合も、端末に同名のフォントが無ければ代替の総称フォントで表示されます
