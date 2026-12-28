@@ -21,13 +21,12 @@ export const DEPRECATED_VARIABLES = {
   '--color-default-seleted': '--color-default-selected',
 } as const satisfies Record<string, string>;
 
-/** CSS が宣言しているカスタムプロパティを、名前から値への対応として読む */
+/** CSS が宣言しているカスタムプロパティを、名前から値への対応として読む。コメントの中は数えない */
 export const readDeclarations = (css: string): Map<string, string> =>
   new Map(
-    [...css.matchAll(/(--[a-zA-Z0-9-]+)\s*:\s*([^;}]*)/g)].map(([, name, value]) => [
-      name,
-      value.trim(),
-    ])
+    [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(--[a-zA-Z0-9-]+)\s*:\s*([^;}]*)/g)].map(
+      ([, name, value]) => [name, value.trim()]
+    )
   );
 
 /**

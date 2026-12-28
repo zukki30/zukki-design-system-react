@@ -143,4 +143,8 @@ export const BuildTokens = async (): Promise<void> => {
   await defaultStyleDictionary.buildAllPlatforms();
 };
 
-BuildTokens().catch(console.error);
+BuildTokens().catch((error: unknown) => {
+  console.error(error);
+  // 失敗しても 0 で終わると、CSS が消えたまま成功したように見える
+  process.exitCode = 1;
+});

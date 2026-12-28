@@ -8,6 +8,21 @@ import {
   readDeclarations,
 } from './deprecated-variables';
 
+// 公開済みの旧名。実装側の一覧から導くと、旧名が入れ替わって互換性が壊れても気づけない
+const PUBLISHED_NAMES = [
+  '--color-default-seleted',
+  '--color-failure-seleted',
+  '--color-info-seleted',
+  '--color-outputs-seleted',
+  '--color-primary-seleted',
+  '--color-profile-seleted',
+  '--color-secondary-seleted',
+  '--color-success-seleted',
+  '--color-text-on-link-seleted',
+  '--color-warning-seleted',
+  '--color-works-seleted',
+];
+
 const NAMES = Object.entries(DEPRECATED_VARIABLES);
 
 const currentVariables = Object.values(DEPRECATED_VARIABLES)
@@ -15,8 +30,8 @@ const currentVariables = Object.values(DEPRECATED_VARIABLES)
   .join('\n');
 
 describe('DEPRECATED_VARIABLES', () => {
-  it('公開済みの 11 個を持つ', () => {
-    expect(NAMES).toHaveLength(11);
+  it('公開済みの旧名を過不足なく持つ', () => {
+    expect(Object.keys(DEPRECATED_VARIABLES).sort()).toEqual(PUBLISHED_NAMES);
   });
 
   it.each(NAMES)('%s は綴りだけを直した %s に対応する', (deprecated, current) => {
@@ -33,6 +48,12 @@ describe('readDeclarations', () => {
     ]);
     expect([...readDeclarations(':root {\n  --a: light-dark(#fff, #000);\n}')]).toEqual([
       ['--a', 'light-dark(#fff, #000)'],
+    ]);
+  });
+
+  it('コメントの中の宣言は数えない', () => {
+    expect([...readDeclarations(':root { /* --a: #fff; */ --b: #000; }')]).toEqual([
+      ['--b', '#000'],
     ]);
   });
 });
@@ -83,7 +104,7 @@ describe.each(['variables.css', 'variables-light-only.css', 'variables-dark-only
         name.includes('seleted')
       );
 
-      expect(misspelled.sort()).toEqual(Object.keys(DEPRECATED_VARIABLES).sort());
+      expect(misspelled.sort()).toEqual(PUBLISHED_NAMES);
     });
   }
 );

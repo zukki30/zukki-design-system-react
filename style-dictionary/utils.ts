@@ -139,6 +139,11 @@ export const buildLightDarkFunctionValue = (lightJson: unknown, darkJson: unknow
   const lightDarkFunctionValue = {};
 
   for (const key in lightJsonObject) {
+    // 片側にしか無いと light-dark(…, undefined) になり、宣言が黙って無効になる
+    if (!(key in darkJsonObject)) {
+      throw new Error(`ダーク側に --${key} が無い。figma/tokens.json の名前を揃えること`);
+    }
+
     lightDarkFunctionValue[`--${key}`] =
       `light-dark(${lightJsonObject[key]}, ${darkJsonObject[key]})`;
   }
