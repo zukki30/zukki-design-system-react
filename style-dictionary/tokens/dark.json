@@ -393,11 +393,11 @@
       },
       "border": {
         "default": {
-          "value": "#a6aab3",
+          "value": "#898e99",
           "type": "color"
         },
         "hover": {
-          "value": "#5b9ef5",
+          "value": "#3587f3",
           "type": "color"
         },
         "disabled": {
@@ -405,11 +405,11 @@
           "type": "color"
         },
         "error": {
-          "value": "#f9a7a7",
+          "value": "#ef0e0e",
           "type": "color"
         },
         "error hover": {
-          "value": "#f45a5a",
+          "value": "#c80c0c",
           "type": "color"
         }
       },
@@ -459,11 +459,11 @@
           "type": "color"
         },
         "hover": {
-          "value": "#5b9ef5",
+          "value": "#3587f3",
           "type": "color"
         },
         "default": {
-          "value": "#a6aab3",
+          "value": "#898e99",
           "type": "color"
         },
         "checked disabled": {
@@ -507,7 +507,7 @@
       },
       "background": {
         "default": {
-          "value": "#a6aab3",
+          "value": "#898e99",
           "type": "color"
         },
         "hover": {
