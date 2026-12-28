@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { createRef, type ReactNode } from 'react';
+import { Suspense, createRef, lazy, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Tooltip } from './Tooltip';
@@ -88,6 +88,23 @@ describe('Tooltip', () => {
     const tooltip = screen.getByRole('tooltip', { hidden: true });
 
     expect(screen.getByRole('button')).toHaveAttribute('aria-describedby', `hint ${tooltip.id}`);
+  });
+
+  // Server Component から渡した子は React.lazy で包まれて届くことがある
+  it('children が lazy で包まれた要素のときも aria-describedby を渡す', async () => {
+    const lazyElement = lazy(() =>
+      Promise.resolve({ default: (<button>ターゲット</button>) as never })
+    ) as unknown as ReactNode;
+
+    render(
+      <Suspense>
+        <Tooltip content="説明">{lazyElement}</Tooltip>
+      </Suspense>
+    );
+
+    const target = await screen.findByRole('button');
+    const tooltip = screen.getByRole('tooltip', { hidden: true });
+    expect(target).toHaveAttribute('aria-describedby', tooltip.id);
   });
 
   it('placement を data 属性に反映する（デフォルト top）', () => {

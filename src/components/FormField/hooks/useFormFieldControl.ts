@@ -1,5 +1,7 @@
-import { Children, Fragment, cloneElement, isValidElement, useEffect, useId } from 'react';
+import { cloneElement, useEffect, useId } from 'react';
 import type { ReactNode } from 'react';
+
+import { singleElement } from '@/utils/singleElement';
 
 /**
  * FormField が入力要素へ注入する属性。
@@ -91,13 +93,7 @@ export const useFormFieldControl = ({
 }: UseFormFieldControlParams): ReactNode => {
   const fallbackControlId = useId();
 
-  // Fragment は props を受け取れないため注入対象から除外する
-  const control =
-    Children.count(children) === 1 &&
-    isValidElement<ControlProps>(children) &&
-    children.type !== Fragment
-      ? children
-      : undefined;
+  const control = singleElement<ControlProps>(children);
 
   // 入力要素が自前の id を持つ場合はそちらを尊重する（外部から参照されている可能性があるため）
   const controlId = control === undefined ? undefined : (control.props.id ?? fallbackControlId);
