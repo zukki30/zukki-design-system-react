@@ -5,6 +5,18 @@
 - `CLAUDE.md` は本ファイルを読み込むだけのポインタです。**規約を追記・変更するときは本ファイルだけを編集** してください。同じ内容を 2 箇所に書くと必ず片方が古くなります
 - ツール固有の設定（skills や permissions など）は `.codex/` と `.claude/` に置きます。規約そのものは置きません
 
+## 判断基準のドキュメント
+
+本ファイルには**どう作業するか**を、`docs/` には**何を良しとするか**を書きます。次の作業では、始める前に該当するものを読んでください。
+
+| 作業 | 読むもの |
+| --- | --- |
+| コンポーネントや prop の追加・削除、破壊的変更、優先順位の判断 | [`docs/PRODUCT.md`](docs/PRODUCT.md) |
+| 見た目・操作・コンポーネント API の設計やレビュー | [`docs/DESIGN.md`](docs/DESIGN.md) |
+| 依存・CI・publish・シークレット・外部 Skill / Plugin の変更 | [`docs/SECURITY.md`](docs/SECURITY.md) |
+
+過去の決定は `docs/specs/` にあります（構成は [`docs/README.md`](docs/README.md)）。`docs/` と本ファイルが食い違うときは本ファイルを優先し、食い違いを報告してください。
+
 ## コミュニケーション
 
 - 応答は日本語で書く。コード・コマンド名・コミットメッセージは英語のまま扱う
@@ -529,7 +541,28 @@ parameters: {
 - `webapp-testing` — ブラウザを使った結合確認
 - `tdd` — 振る舞い起点の red-green-refactor
 
+### ai-toolkit
+
+レビュー用の環境は、非公開リポジトリの [ai-toolkit](https://github.com/zukki30/ai-toolkit) で管理しています。
+
+| 種類 | 導入先 |
+| --- | --- |
+| Plugin（`code-review` / `pr-review-toolkit` / `differential-review`） | `.claude/settings.json`。リポジトリを信頼して Claude Code を開くと導入を促される |
+| 自作 Skill（`pr-review` / `review-verification`） | 各自の環境（ユーザースコープ）。**本リポジトリは公開なのでコミットしない** |
+
+自作 Skill は、ai-toolkit を clone したディレクトリで次を実行して入れます。
+
+```bash
+npx skills@1.12.1 add ./skills --skill pr-review --skill review-verification -a claude-code -a codex -g -y
+```
+
+- **本リポジトリに対して `setup.sh --scope project` を Skill 込みで実行しない。** 自作 Skill がコミット対象に入り、`.codex/skills/` にある `vercel-react-best-practices` も二重になる。Plugin を入れ直すときは `--only claude-plugins --plugin-scope project` を付ける
+- 自作 Skill が無い環境（クラウドのセッションなど）では、上の Plugin でレビューする
+- Codex の Plugin はリポジトリ単位で導入できないため、各自の環境に入れる
+
 ## セキュリティ
+
+守る対象と許容しているリスクは [`docs/SECURITY.md`](docs/SECURITY.md) にあります。最低限、次を守ってください。
 
 - 認証情報や API キーはハードコードせず環境変数から読む。リポジトリに含めない
 - ユーザー入力を DOM へ流す箇所では XSS を検討する
@@ -545,7 +578,7 @@ parameters: {
 - 利用者から見て何が変わるかを書く。関連 Issue があればリンクする
 - テストを含める。見た目が変わる場合は Storybook のスクリーンショットを添える
 - トークンを再生成した場合と、破壊的な API 変更がある場合は明記する
-- 提出前に `pnpm lint:check`、`pnpm format:check`、`pnpm typecheck`、`pnpm test`、`pnpm test:a11y` を通す（CI と同じ内容）
+- 提出前に `pnpm lint:check`、`pnpm format:check`、`pnpm typecheck`、`pnpm check:css-types`、`pnpm test`、`pnpm test:a11y`、`pnpm build && pnpm verify:dist` を通す（CI の必須チェックと同じ内容）。通せなかったものは、理由とともに PR に書く
 
 ## ブランチ
 
