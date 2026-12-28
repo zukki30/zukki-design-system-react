@@ -1,7 +1,7 @@
 import type { Token } from 'style-dictionary';
 import { describe, expect, it } from 'vitest';
 
-import { transformSizePx } from './utils';
+import { buildLightDarkFunctionValue, transformSizePx } from './utils';
 
 const token = (name: string, value: unknown) => ({ name, value }) as Token;
 
@@ -52,5 +52,17 @@ describe('transformSizePx', () => {
 
   it('対象外のトークンはそのまま返す', () => {
     expect(transformSizePx(token('font-weight-bold', 700))).toBe(700);
+  });
+});
+
+describe('buildLightDarkFunctionValue', () => {
+  it('ライトとダークの値を light-dark() にまとめる', () => {
+    expect(buildLightDarkFunctionValue('{"color-a":"#fff"}', '{"color-a":"#000"}')).toEqual({
+      '--color-a': 'light-dark(#fff, #000)',
+    });
+  });
+
+  it('ダーク側に無い変数があるときは例外を投げる', () => {
+    expect(() => buildLightDarkFunctionValue('{"color-a":"#fff"}', '{}')).toThrow('--color-a');
   });
 });

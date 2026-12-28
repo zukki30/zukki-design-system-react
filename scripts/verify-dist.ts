@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
+import { DEPRECATED_VARIABLES, findBrokenAliases } from '../style-dictionary/deprecated-variables';
 import { ROOT, readComponentNames, readCompoundParts, readIconNames } from './lib/sources';
 
 const DIST = join(ROOT, 'dist');
@@ -130,6 +131,24 @@ for (const [scheme, css] of [
     missing.length === 0
       ? `${declaredInDefault.size} 件`
       : `不足: ${missing.slice(0, 5).join(', ')}`
+  );
+}
+
+// 綴りを誤った旧名（seleted）は公開 API なので、次のメジャー版まで別名として配る。
+// 「同じ変数がそろっている」だけでは、旧名が全版から消えても、違う変数を指しても通ってしまう
+for (const [name, css] of [
+  ['既定 CSS の', styles],
+  ['light 版の', light],
+  ['dark 版の', dark],
+] as const) {
+  const broken = findBrokenAliases(css);
+
+  check(
+    `${name}旧名の変数が新名を指している`,
+    broken.length === 0,
+    broken.length === 0
+      ? `${Object.keys(DEPRECATED_VARIABLES).length} 件`
+      : `不正: ${broken.join(', ')}`
   );
 }
 
