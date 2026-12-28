@@ -3,6 +3,8 @@ import type { Config, Token } from 'style-dictionary';
 import { propertyFormatNames } from 'style-dictionary/enums';
 import { formattedVariables } from 'style-dictionary/utils';
 
+import { appendDeprecatedVariables } from './deprecated-variables';
+
 type ColorTokenJsonFileNameType = 'light' | 'dark';
 
 // ColorTokenJsonFileNameTypeを使って、style-dictionaryの設定を生成する関数
@@ -95,11 +97,13 @@ export const buildTokens = async (
   styleDictionary.registerFormat({
     name: 'css/variables-with-color-scheme',
     format: ({ dictionary, file, options }) =>
-      `:root {\n  color-scheme: ${options.colorScheme};\n}\n\n:root {\n${formattedVariables({
-        format: propertyFormatNames.css,
-        dictionary,
-        outputReferences: file.options?.outputReferences,
-      })}\n}\n`,
+      `:root {\n  color-scheme: ${options.colorScheme};\n}\n\n:root {\n${appendDeprecatedVariables(
+        formattedVariables({
+          format: propertyFormatNames.css,
+          dictionary,
+          outputReferences: file.options?.outputReferences,
+        })
+      )}\n}\n`,
   });
 
   // font-size を rem に変換するトランスフォーム
@@ -135,6 +139,11 @@ export const buildLightDarkFunctionValue = (lightJson: unknown, darkJson: unknow
   const lightDarkFunctionValue = {};
 
   for (const key in lightJsonObject) {
+    // 片側にしか無いと light-dark(…, undefined) になり、宣言が黙って無効になる
+    if (!(key in darkJsonObject)) {
+      throw new Error(`ダーク側に --${key} が無い。figma/tokens.json の名前を揃えること`);
+    }
+
     lightDarkFunctionValue[`--${key}`] =
       `light-dark(${lightJsonObject[key]}, ${darkJsonObject[key]})`;
   }

@@ -5,6 +5,18 @@
 - `CLAUDE.md` は本ファイルを読み込むだけのポインタです。**規約を追記・変更するときは本ファイルだけを編集** してください。同じ内容を 2 箇所に書くと必ず片方が古くなります
 - ツール固有の設定（skills や permissions など）は `.codex/` と `.claude/` に置きます。規約そのものは置きません
 
+## 判断基準のドキュメント
+
+本ファイルには**どう作業するか**を、`docs/` には**何を良しとするか**を書きます。次の作業では、始める前に該当するものを読んでください。
+
+| 作業 | 読むもの |
+| --- | --- |
+| コンポーネントや prop の追加・削除、破壊的変更、優先順位の判断 | [`docs/PRODUCT.md`](docs/PRODUCT.md) |
+| 見た目・操作・コンポーネント API の設計やレビュー | [`docs/DESIGN.md`](docs/DESIGN.md) |
+| 依存・CI・publish・シークレット・外部 Skill / Plugin の変更 | [`docs/SECURITY.md`](docs/SECURITY.md) |
+
+過去の決定は `docs/specs/` にあります（構成は [`docs/README.md`](docs/README.md)）。`docs/` と本ファイルが食い違うときは本ファイルを優先し、食い違いを報告してください。
+
 ## コミュニケーション
 
 - 応答は日本語で書く。コード・コマンド名・コミットメッセージは英語のまま扱う
@@ -459,7 +471,7 @@ src/utils/
 | `surface.page` | `textOnSurface.*` | ページ背景の上に直接置くもの（Breadcrumb / Steps / FormField のラベルなど） |
 | `surface.raised` | `textOnSurface.*` | ページから浮いた面（Card / Dialog） |
 | `surface.inverse` | `textOnInverse.default` | 面を反転させて目立たせるもの（Tooltip） |
-| `{semantic}.default` / `.hover` / `.seleted`（アクセント塗り） | `textOnAccent.default` | Button / IconButton / Steps の現在ステップ |
+| `{semantic}.default` / `.hover` / `.selected`（アクセント塗り） | `textOnAccent.default` | Button / IconButton / Steps の現在ステップ |
 | `surface.page` / `surface.raised` | `{semantic}.text` | 意味カラーを面の上の**文字・アイコン**として使うとき（Breadcrumb の現在ページ、FormField の必須マーク） |
 | `input.background.*` | `textOnLight.*` | `inputColorSchemeLight` でライト固定にした入力面の **内側だけ** |
 
@@ -470,12 +482,13 @@ src/utils/
   | ロール | 契約 | ライト / ダーク |
   | --- | --- | --- |
   | `default` | 塗り。`textOnAccent.default`（両配色とも `#15171a`）に対して 4.5:1 以上 | 同じ値。**塗りは配色で変わらない** |
-  | `hover` / `seleted` | `default` の 1 段 / 2 段明るい側 | 同じ値 |
+  | `hover` / `selected` | `default` の 1 段 / 2 段明るい側 | 同じ値 |
   | `strong` | `hover` と同じ段 | 同じ値 |
   | `text` | 面の上の文字・アイコン。`surface.page` と `surface.raised` の**両方**に対して 4.5:1 以上 | ライトは濃く、ダークは明るい |
 
-- 塗りが両配色とも明るいため、`hover` / `seleted` は**明るくなる方向**にしか動かせない（濃くするとラベルが 4.5:1 を割る）。ライト配色では選択状態が淡く見えるが、ラベルのコントラストは保たれる
+- 塗りが両配色とも明るいため、`hover` / `selected` は**明るくなる方向**にしか動かせない（濃くするとラベルが 4.5:1 を割る）。ライト配色では選択状態が淡く見えるが、ラベルのコントラストは保たれる
 - Button のように塗りの上へ重ねるスピナーは `Spinner` の `accent` バリアントを使う。`light` / `dark` は背景の明暗に合わせるもので、アクセント塗りには合わない
+- **綴りを誤った旧名（`--color-*-seleted`、11 個）は使わない。** 公開 API なので新名への別名として残しており、次のメジャー版で削除する。一覧と出力は `style-dictionary/deprecated-variables.ts` にあり、生成物と配布 CSS の両方で対応を検査している
 - **配色を変えるときは `figma/tokens.json` を直す。** `src/styles/variables*.css` は `pnpm token:transform && pnpm build:tokens` の生成物で、直接編集しても次回の生成で巻き戻る
 
 **テスト:**
@@ -531,7 +544,28 @@ parameters: {
 - `webapp-testing` — ブラウザを使った結合確認
 - `tdd` — 振る舞い起点の red-green-refactor
 
+### ai-toolkit
+
+レビュー用の環境は、非公開リポジトリの [ai-toolkit](https://github.com/zukki30/ai-toolkit) で管理しています。
+
+| 種類 | 導入先 |
+| --- | --- |
+| Plugin（`code-review` / `pr-review-toolkit` / `differential-review`） | `.claude/settings.json`。リポジトリを信頼して Claude Code を開くと導入を促される |
+| 自作 Skill（`pr-review` / `review-verification`） | 各自の環境（ユーザースコープ）。**本リポジトリは公開なのでコミットしない** |
+
+自作 Skill は、ai-toolkit を clone したディレクトリで次を実行して入れます。
+
+```bash
+npx skills@1.12.1 add ./skills --skill pr-review --skill review-verification -a claude-code -a codex -g -y
+```
+
+- **本リポジトリに対して `setup.sh --scope project` を Skill 込みで実行しない。** 自作 Skill がコミット対象に入り、`.codex/skills/` にある `vercel-react-best-practices` も二重になる。Plugin を入れ直すときは `--only claude-plugins --plugin-scope project` を付ける
+- 自作 Skill が無い環境（クラウドのセッションなど）では、上の Plugin でレビューする
+- Codex の Plugin はリポジトリ単位で導入できないため、各自の環境に入れる
+
 ## セキュリティ
+
+守る対象と許容しているリスクは [`docs/SECURITY.md`](docs/SECURITY.md) にあります。最低限、次を守ってください。
 
 - 認証情報や API キーはハードコードせず環境変数から読む。リポジトリに含めない
 - ユーザー入力を DOM へ流す箇所では XSS を検討する
@@ -547,7 +581,7 @@ parameters: {
 - 利用者から見て何が変わるかを書く。関連 Issue があればリンクする
 - テストを含める。見た目が変わる場合は Storybook のスクリーンショットを添える
 - トークンを再生成した場合と、破壊的な API 変更がある場合は明記する
-- 提出前に `pnpm lint:check`、`pnpm format:check`、`pnpm typecheck`、`pnpm test`、`pnpm test:a11y` を通す（CI と同じ内容）
+- 提出前に `pnpm lint:check`、`pnpm format:check`、`pnpm typecheck`、`pnpm check:css-types`、`pnpm test`、`pnpm test:a11y`、`pnpm build && pnpm verify:dist` を通す（CI の必須チェックと同じ内容）。通せなかったものは、理由とともに PR に書く
 
 ## ブランチ
 
