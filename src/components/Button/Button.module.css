@@ -84,8 +84,8 @@
     }
 
     &[data-selected='true'] {
-      background-color: var(--color-default-seleted);
-      border-color: var(--color-default-seleted);
+      background-color: var(--color-default-selected);
+      border-color: var(--color-default-selected);
     }
 
     &:disabled {
@@ -106,8 +106,8 @@
     }
 
     &[data-selected='true'] {
-      background-color: var(--color-primary-seleted);
-      border-color: var(--color-primary-seleted);
+      background-color: var(--color-primary-selected);
+      border-color: var(--color-primary-selected);
     }
 
     &:disabled {
@@ -127,8 +127,8 @@
     }
 
     &[data-selected='true'] {
-      background-color: var(--color-secondary-seleted);
-      border-color: var(--color-secondary-seleted);
+      background-color: var(--color-secondary-selected);
+      border-color: var(--color-secondary-selected);
     }
 
     &:disabled {
@@ -148,8 +148,8 @@
     }
 
     &[data-selected='true'] {
-      background-color: var(--color-success-seleted);
-      border-color: var(--color-success-seleted);
+      background-color: var(--color-success-selected);
+      border-color: var(--color-success-selected);
     }
 
     &:disabled {
@@ -169,8 +169,8 @@
     }
 
     &[data-selected='true'] {
-      background-color: var(--color-failure-seleted);
-      border-color: var(--color-failure-seleted);
+      background-color: var(--color-failure-selected);
+      border-color: var(--color-failure-selected);
     }
 
     &:disabled {
@@ -190,8 +190,8 @@
     }
 
     &[data-selected='true'] {
-      background-color: var(--color-profile-seleted);
-      border-color: var(--color-profile-seleted);
+      background-color: var(--color-profile-selected);
+      border-color: var(--color-profile-selected);
     }
 
     &:disabled {
@@ -211,8 +211,8 @@
     }
 
     &[data-selected='true'] {
-      background-color: var(--color-works-seleted);
-      border-color: var(--color-works-seleted);
+      background-color: var(--color-works-selected);
+      border-color: var(--color-works-selected);
     }
 
     &:disabled {
@@ -232,8 +232,8 @@
     }
 
     &[data-selected='true'] {
-      background-color: var(--color-outputs-seleted);
-      border-color: var(--color-outputs-seleted);
+      background-color: var(--color-outputs-selected);
+      border-color: var(--color-outputs-selected);
     }
 
     &:disabled {

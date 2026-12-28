@@ -3,6 +3,7 @@ import type { Config } from 'style-dictionary';
 import { propertyFormatNames } from 'style-dictionary/enums';
 import { formattedVariables } from 'style-dictionary/utils';
 
+import { appendDeprecatedVariables } from './deprecated-variables';
 import { buildLightDarkFunctionValue, transformFontSizeToRem, transformSizePx } from './utils';
 
 const OUTPUT_CSS_FILE_NAME = 'variables.css';
@@ -107,17 +108,18 @@ export const BuildTokens = async (): Promise<void> => {
   defaultStyleDictionary.registerFormat({
     name: 'css/format',
     format: async ({ dictionary, file }) => {
-      return `:root {\n  color-scheme: light dark;\n}\n\n:root {
-${Object.entries(lightDarkFunctionValue)
-  .map(([key, value]) => `  ${key}: ${value};`)
-  .join('\n')}
-${formattedVariables({
-  format: propertyFormatNames.css,
-  dictionary,
-  outputReferences: file.options?.outputReferences,
-})}
-}
-`;
+      const colorVariables = Object.entries(lightDarkFunctionValue)
+        .map(([key, value]) => `  ${key}: ${value};`)
+        .join('\n');
+      const otherVariables = formattedVariables({
+        format: propertyFormatNames.css,
+        dictionary,
+        outputReferences: file.options?.outputReferences,
+      });
+
+      return `:root {\n  color-scheme: light dark;\n}\n\n:root {\n${appendDeprecatedVariables(
+        `${colorVariables}\n${otherVariables}`
+      )}\n}\n`;
     },
   });
 

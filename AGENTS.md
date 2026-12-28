@@ -457,7 +457,7 @@ src/utils/
 | `surface.page` | `textOnSurface.*` | ページ背景の上に直接置くもの（Breadcrumb / Steps / FormField のラベルなど） |
 | `surface.raised` | `textOnSurface.*` | ページから浮いた面（Card / Dialog） |
 | `surface.inverse` | `textOnInverse.default` | 面を反転させて目立たせるもの（Tooltip） |
-| `{semantic}.default` / `.hover` / `.seleted`（アクセント塗り） | `textOnAccent.default` | Button / IconButton / Steps の現在ステップ |
+| `{semantic}.default` / `.hover` / `.selected`（アクセント塗り） | `textOnAccent.default` | Button / IconButton / Steps の現在ステップ |
 | `surface.page` / `surface.raised` | `{semantic}.text` | 意味カラーを面の上の**文字・アイコン**として使うとき（Breadcrumb の現在ページ、FormField の必須マーク） |
 | `input.background.*` | `textOnLight.*` | `inputColorSchemeLight` でライト固定にした入力面の **内側だけ** |
 
@@ -468,12 +468,13 @@ src/utils/
   | ロール | 契約 | ライト / ダーク |
   | --- | --- | --- |
   | `default` | 塗り。`textOnAccent.default`（両配色とも `#15171a`）に対して 4.5:1 以上 | 同じ値。**塗りは配色で変わらない** |
-  | `hover` / `seleted` | `default` の 1 段 / 2 段明るい側 | 同じ値 |
+  | `hover` / `selected` | `default` の 1 段 / 2 段明るい側 | 同じ値 |
   | `strong` | `hover` と同じ段 | 同じ値 |
   | `text` | 面の上の文字・アイコン。`surface.page` と `surface.raised` の**両方**に対して 4.5:1 以上 | ライトは濃く、ダークは明るい |
 
-- 塗りが両配色とも明るいため、`hover` / `seleted` は**明るくなる方向**にしか動かせない（濃くするとラベルが 4.5:1 を割る）。ライト配色では選択状態が淡く見えるが、ラベルのコントラストは保たれる
+- 塗りが両配色とも明るいため、`hover` / `selected` は**明るくなる方向**にしか動かせない（濃くするとラベルが 4.5:1 を割る）。ライト配色では選択状態が淡く見えるが、ラベルのコントラストは保たれる
 - Button のように塗りの上へ重ねるスピナーは `Spinner` の `accent` バリアントを使う。`light` / `dark` は背景の明暗に合わせるもので、アクセント塗りには合わない
+- **綴りを誤った旧名（`--color-*-seleted`、11 個）は使わない。** 公開 API なので新名への別名として残しており、次のメジャー版で削除する。一覧と出力は `style-dictionary/deprecated-variables.ts` にあり、生成物と配布 CSS の両方で対応を検査している
 - **配色を変えるときは `figma/tokens.json` を直す。** `src/styles/variables*.css` は `pnpm token:transform && pnpm build:tokens` の生成物で、直接編集しても次回の生成で巻き戻る
 
 **テスト:**

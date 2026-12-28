@@ -53,7 +53,7 @@
     }
 
     &[data-selected='true'] {
-      background-color: var(--color-primary-seleted);
+      background-color: var(--color-primary-selected);
     }
 
     &:disabled {
@@ -70,7 +70,7 @@
     }
 
     &[data-selected='true'] {
-      background-color: var(--color-secondary-seleted);
+      background-color: var(--color-secondary-selected);
     }
 
     &:disabled {
