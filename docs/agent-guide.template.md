@@ -94,6 +94,32 @@ React 19（`^19.0.0`）が必要です（peer dependency）。
 
 {{COMPOUND_PARTS}}
 
+### Server Component で使うとき
+
+**Next.js の App Router などの Server Component では、パーツを個別名で import します。** `Card.Body` の形は `undefined` になり、描画に失敗します。型エラーにはならないため注意してください。
+
+```tsx
+❌ <Card><Card.Body>本文</Card.Body></Card>   {/* Server Component では Card.Body が undefined */}
+```
+
+```tsx
+✅
+import { Button, Card, CardBody } from '@zukki30/zukki-design-system';
+
+export default function Page() {
+  return (
+    <Card>
+      <CardBody>本文</CardBody>
+      <Button>保存</Button>
+    </Card>
+  );
+}
+```
+
+- 配布物の先頭に `'use client'` が付いているため、コンポーネントを import するだけなら利用側に `'use client'` は要りません
+- `'use client'` を書いたファイルの中では、`Card.Body` と `CardBody` のどちらも使えます。指しているものは同じです
+- **`onClose` などの関数を渡すコンポーネントとフック（`useCardContext` など）、`iconNames` は、`'use client'` を書いたファイルで使ってください。** Server Component から使えるのは、コンポーネントを描画することだけです
+
 ### 覚えておくこと
 
 - **`Dialog` の開閉は `open` prop だけで制御します。** `ref` から `showModal()` / `close()` を呼ばないでください。`onClose` は「閉じる要求」で、実際に閉じるかどうかは `open` が決めます

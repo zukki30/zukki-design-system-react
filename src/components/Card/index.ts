@@ -1,4 +1,4 @@
-export { Card } from './Card';
+export { Card, CardAction, CardBody, CardFooter, CardHeader, CardImage, CardTitle } from './Card';
 export type {
   CardActionProps,
   CardBodyProps,

@@ -17,17 +17,19 @@ const COMPONENTS_DIR = join(ROOT, 'src', 'components');
  *
  * `src/components/` 直下のディレクトリは、1 つがそのままコンポーネント 1 件である前提。
  * ここへ非コンポーネントのディレクトリを置くと、Props 型の検査が存在しない
- * `XxxProps` を要求して落ちる
+ * `XxxProps` を要求して落ちる。
+ *
+ * 読み取り先を引数で受け取るのはテストのため。以下の読み取り関数も同じ
  */
-export const readComponentNames = (): string[] =>
-  readdirSync(COMPONENTS_DIR, { withFileTypes: true })
+export const readComponentNames = (componentsDir = COMPONENTS_DIR): string[] =>
+  readdirSync(componentsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
 
 /** `Icon` の `name` に渡せる値。`src/components/Icon/types.ts` をそのまま読む */
-export const readIconNames = (): string[] => {
-  const source = readFileSync(join(COMPONENTS_DIR, 'Icon', 'types.ts'), 'utf8');
+export const readIconNames = (componentsDir = COMPONENTS_DIR): string[] => {
+  const source = readFileSync(join(componentsDir, 'Icon', 'types.ts'), 'utf8');
   const block = /export const iconNames = \[([\s\S]*?)\] as const;/.exec(source);
 
   if (block === null) {
@@ -51,11 +53,11 @@ export const readIconNames = (): string[] => {
  *
  * パーツは並び順に意味がある（`Card` なら描画順）ので、ソートせず出現順を保つ。
  */
-export const readCompoundParts = (): Map<string, string[]> => {
+export const readCompoundParts = (componentsDir = COMPONENTS_DIR): Map<string, string[]> => {
   const compounds = new Map<string, string[]>();
 
-  for (const name of readComponentNames()) {
-    const implementation = join(COMPONENTS_DIR, name, `${name}.tsx`);
+  for (const name of readComponentNames(componentsDir)) {
+    const implementation = join(componentsDir, name, `${name}.tsx`);
 
     // 規約どおりなら必ずある。無い場合、パーツを読めずに「合成ではない」と
     // 誤って判定してしまうため、黙って飛ばさず止める
@@ -76,3 +78,11 @@ export const readCompoundParts = (): Map<string, string[]> => {
 
   return compounds;
 };
+
+/**
+ * パーツを個別に公開するときの名前（`Card` の `Body` なら `CardBody`）。
+ *
+ * Server Component では `Card.Body` が undefined になるため、パーツは個別名でも公開する。
+ * 名前の規則をここに置き、ガイドの生成と検査で同じものを使う
+ */
+export const partExportName = (compound: string, part: string) => `${compound}${part}`;

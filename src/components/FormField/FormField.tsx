@@ -176,7 +176,7 @@ export type FormFieldLabelProps = Omit<ComponentPropsWithRef<'label'>, 'htmlFor'
  *
  * ルートの `required` に応じて必須マークも描画する
  */
-const FormFieldLabel = ({ className, children, ...props }: FormFieldLabelProps) => {
+export const FormFieldLabel = ({ className, children, ...props }: FormFieldLabelProps) => {
   const {
     state,
     actions: { registerLabel },
@@ -224,7 +224,7 @@ export type FormFieldControlProps = ComponentPropsWithRef<'div'>;
  * 利用側で指定すること。エラー状態と `disabled` は context 経由で伝わるため指定は不要で、
  * ラベルは `FormField.Label` がグループ名として紐付く
  */
-const FormFieldControl = ({ className, children, ...props }: FormFieldControlProps) => {
+export const FormFieldControl = ({ className, children, ...props }: FormFieldControlProps) => {
   const { state, actions, meta } = useFormFieldContext();
 
   const control = useFormFieldControl({
@@ -249,7 +249,7 @@ export type FormFieldHelperTextProps = Omit<ComponentPropsWithRef<'p'>, 'id'>;
  * 入力欄の下に表示する補助テキスト。
  * 描画すると入力要素の `aria-describedby` に自動で紐付く
  */
-const FormFieldHelperText = ({ className, ...props }: FormFieldHelperTextProps) => {
+export const FormFieldHelperText = ({ className, ...props }: FormFieldHelperTextProps) => {
   const {
     actions: { registerHelperText },
   } = useFormFieldContext();
@@ -272,7 +272,11 @@ export type FormFieldErrorTextProps = Omit<ComponentPropsWithRef<'p'>, 'id'>;
  * （ルートで `error` を明示している場合はそちらが優先される）
  */
 // エラーは表示された時点で支援技術に通知する必要があるため、既定で role="alert" を付与する
-const FormFieldErrorText = ({ className, role = 'alert', ...props }: FormFieldErrorTextProps) => {
+export const FormFieldErrorText = ({
+  className,
+  role = 'alert',
+  ...props
+}: FormFieldErrorTextProps) => {
   const {
     actions: { registerErrorText },
   } = useFormFieldContext();

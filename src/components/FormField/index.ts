@@ -1,4 +1,10 @@
-export { FormField } from './FormField';
+export {
+  FormField,
+  FormFieldControl,
+  FormFieldErrorText,
+  FormFieldHelperText,
+  FormFieldLabel,
+} from './FormField';
 export type {
   FormFieldControlProps,
   FormFieldErrorTextProps,

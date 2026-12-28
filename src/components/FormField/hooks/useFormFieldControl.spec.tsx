@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { Suspense, lazy, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useFormFieldControl } from './useFormFieldControl';
@@ -194,5 +194,26 @@ describe('useFormFieldControl', () => {
     render(<Control>テキスト</Control>);
 
     expect(screen.getByText('テキスト')).toBeInTheDocument();
+  });
+
+  // Server Component から渡した子は React.lazy で包まれて届くことがある
+  it('子が lazy で包まれた要素のときも注入して登録する', async () => {
+    const registerControl = vi.fn(() => () => {});
+    const lazyElement = lazy(() =>
+      Promise.resolve({ default: (<input aria-label="入力" />) as never })
+    ) as unknown as ReactNode;
+
+    render(
+      <Suspense>
+        <Control registerControl={registerControl} required>
+          {lazyElement}
+        </Control>
+      </Suspense>
+    );
+
+    const control = await screen.findByLabelText('入力');
+    expect(control).toHaveAttribute('id');
+    expect(control).toHaveAttribute('aria-required', 'true');
+    expect(registerControl).toHaveBeenCalledWith(control.getAttribute('id'));
   });
 });

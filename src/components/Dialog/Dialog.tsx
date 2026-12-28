@@ -231,7 +231,7 @@ export type DialogHeaderProps = ComponentPropsWithRef<'div'>;
 /**
  * ダイアログのヘッダー。`Dialog.Title` と `Dialog.Close` を並べる
  */
-const DialogHeader = ({ className, ...props }: DialogHeaderProps) => {
+export const DialogHeader = ({ className, ...props }: DialogHeaderProps) => {
   return <div {...props} className={clsx(styles.dialog__header, className)} />;
 };
 
@@ -258,7 +258,7 @@ export type DialogTitleProps = {
  * 1 つの Dialog につき 1 つだけ描画することを想定している
  * （複数描画した場合、`aria-labelledby` にはすべての id が並ぶ）
  */
-const DialogTitle = ({ level = 2, className, ...props }: DialogTitleProps) => {
+export const DialogTitle = ({ level = 2, className, ...props }: DialogTitleProps) => {
   const {
     meta: { registerTitle },
   } = useDialogContext();
@@ -284,7 +284,7 @@ export type DialogBodyProps = ComponentPropsWithRef<'div'>;
 /**
  * ダイアログの本文
  */
-const DialogBody = ({ className, ...props }: DialogBodyProps) => {
+export const DialogBody = ({ className, ...props }: DialogBodyProps) => {
   return <div {...props} className={clsx(styles.dialog__body, className)} />;
 };
 
@@ -293,7 +293,7 @@ export type DialogFooterProps = ComponentPropsWithRef<'div'>;
 /**
  * ダイアログのフッター。ボタンなどを右寄せで並べる
  */
-const DialogFooter = ({ className, ...props }: DialogFooterProps) => {
+export const DialogFooter = ({ className, ...props }: DialogFooterProps) => {
   return <div {...props} className={clsx(styles.dialog__footer, className)} />;
 };
 
@@ -320,7 +320,7 @@ export type DialogCloseProps = Omit<
  *
  * 閉じるのを取りやめたい場合は、`onClick` で `event.preventDefault()` を呼ぶ
  */
-const DialogClose = ({
+export const DialogClose = ({
   children,
   className,
   onClick,

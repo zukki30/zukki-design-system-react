@@ -11,6 +11,8 @@ import './styles/variables.css';
 export type { HeadingLevel, ZukkiVariantType } from './types';
 
 // components
+// compound components のパーツは `CardBody` のような個別名でも公開する。
+// Server Component では `Card.Body` が undefined になるため。漏れは verify:dist が検出する
 export { Icon, iconNames } from './components/Icon';
 export type { IconName, IconProps } from './components/Icon';
 export { Button } from './components/Button';
@@ -21,7 +23,7 @@ export { IconButton } from './components/IconButton';
 export type { IconButtonProps, IconButtonSize, IconButtonVariant } from './components/IconButton';
 export { Skeleton } from './components/Skeleton';
 export type { SkeletonProps, SkeletonShape } from './components/Skeleton';
-export { Steps, useStepsContext, useStepsItemNumber } from './components/Steps';
+export { Steps, StepsItem, useStepsContext, useStepsItemNumber } from './components/Steps';
 export type {
   StepsContextValue,
   StepsItemProps,
@@ -42,7 +44,15 @@ export { Switch } from './components/Switch';
 export type { SwitchProps, SwitchSize } from './components/Switch';
 export { Select } from './components/Select';
 export type { SelectProps, SelectSize } from './components/Select';
-export { FormField, useFormFieldContext, useFormFieldState } from './components/FormField';
+export {
+  FormField,
+  FormFieldControl,
+  FormFieldErrorText,
+  FormFieldHelperText,
+  FormFieldLabel,
+  useFormFieldContext,
+  useFormFieldState,
+} from './components/FormField';
 export type {
   FormFieldContextValue,
   FormFieldControlProps,
@@ -56,7 +66,16 @@ export type {
   FormFieldResolvedState,
   FormFieldSize,
 } from './components/FormField';
-export { Card, useCardContext } from './components/Card';
+export {
+  Card,
+  CardAction,
+  CardBody,
+  CardFooter,
+  CardHeader,
+  CardImage,
+  CardTitle,
+  useCardContext,
+} from './components/Card';
 export type {
   CardActionProps,
   CardBodyProps,
@@ -68,7 +87,15 @@ export type {
   CardSize,
   CardTitleProps,
 } from './components/Card';
-export { Dialog, useDialogContext } from './components/Dialog';
+export {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  useDialogContext,
+} from './components/Dialog';
 export type {
   DialogBodyProps,
   DialogCloseProps,

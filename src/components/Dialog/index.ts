@@ -1,4 +1,4 @@
-export { Dialog } from './Dialog';
+export { Dialog, DialogBody, DialogClose, DialogFooter, DialogHeader, DialogTitle } from './Dialog';
 export type {
   DialogBodyProps,
   DialogCloseProps,

@@ -3,14 +3,14 @@ import {
   type ComponentPropsWithRef,
   type CSSProperties,
   type ReactNode,
-  Fragment,
   cloneElement,
-  isValidElement,
   useEffect,
   useId,
   useRef,
   useState,
 } from 'react';
+
+import { singleElement } from '@/utils/singleElement';
 
 import styles from './Tooltip.module.css';
 
@@ -104,11 +104,10 @@ export const Tooltip = ({
   }, [visible, open]);
 
   // 外側の span に付けても支援技術はターゲットの説明として扱わないため、ターゲット自身へ渡す
-  const canDescribe =
-    isValidElement<{ 'aria-describedby'?: string }>(children) && children.type !== Fragment;
-  const trigger = canDescribe
-    ? cloneElement(children, {
-        'aria-describedby': clsx(children.props['aria-describedby'], rawId),
+  const target = singleElement<{ 'aria-describedby'?: string }>(children);
+  const trigger = target
+    ? cloneElement(target, {
+        'aria-describedby': clsx(target.props['aria-describedby'], rawId),
       })
     : children;
 
