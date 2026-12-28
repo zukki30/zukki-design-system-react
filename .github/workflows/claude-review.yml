@@ -1,25 +1,67 @@
-name: Claude Auto Review
+name: Claude Review
 
+# 手動で実行する。PR を開いただけでは動かない。
+#
+#   gh workflow run claude-review.yml -f pr_number=123
+#
+# または Actions タブ → Claude Review → Run workflow で PR 番号を入れる
 on:
-  pull_request:
-    types: [opened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: レビューする PR の番号
+        required: true
+        type: string
+
+# 同じ PR のレビューを続けて起動したときは、古い実行をキャンセルする
+concurrency:
+  group: claude-review-${{ inputs.pr_number }}
+  cancel-in-progress: true
 
 jobs:
   review:
-    # Draft PR はスキップ。fork からの PR ではシークレットが読めないため除外する
-    # Dependabot の PR も除外する（secrets が渡らず必ず失敗する上、依存更新に AI レビューは不要）
-    if: >-
-      github.event.pull_request.draft == false &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
       id-token: write
     steps:
+      # 手動実行のイベントには PR の情報が入らないため、番号から調べる。
+      # 入力はシェルへ直接埋め込まず環境変数で渡す（埋め込むとコマンドとして解釈されうる）
+      - name: Resolve pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: |
+          if ! [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::PR 番号は数字で指定してください"
+            exit 1
+          fi
+
+          pr="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+            --jq '[.state, .head.repo.full_name // "", .head.sha] | join(" ")')"
+          read -r state rest <<< "$pr"
+
+          if [ "$state" != "open" ]; then
+            echo "::error::PR #$PR_NUMBER は open ではありません"
+            exit 1
+          fi
+
+          # 手動実行では fork の PR でもシークレットが渡る。外部のコードを
+          # シークレットのあるジョブへ checkout しないよう、ここで止める
+          sha="${rest##* }"
+          if [ "$rest" != "$GITHUB_REPOSITORY $sha" ]; then
+            echo "::error::fork からの PR はレビューできません"
+            exit 1
+          fi
+
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      # 指定しないと、実行時に選んだブランチ（既定は main）が checkout される
       - uses: actions/checkout@v7
         with:
+          ref: ${{ steps.pr.outputs.sha }}
           fetch-depth: 1
 
       - uses: anthropics/claude-code-action@v1.0.284
@@ -27,7 +69,7 @@ jobs:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
             REPO: ${{ github.repository }}
-            PR NUMBER: ${{ github.event.pull_request.number }}
+            PR NUMBER: ${{ inputs.pr_number }}
 
             このリポジトリは React / TypeScript / CSS Modules で作られたデザインシステムです。
             リポジトリ直下の AGENTS.md に規約が集約されているので、まず読んでからレビューしてください。
@@ -50,8 +92,8 @@ jobs:
 
             Note: The PR branch is already checked out in the current working directory.
 
-            Use `gh pr comment` for top-level feedback.
-            Use `mcp__github_inline_comment__create_inline_comment` (with `confirmed: true`) to highlight specific code issues.
+            Use `gh pr comment ${{ inputs.pr_number }}` to post the whole review as a single comment.
+            Point to specific code issues as `path/to/file.tsx:123`.
             Only post GitHub comments - don't submit review text as messages.
 
           # モデルは明示的に固定する。指定しないと action の既定値に従うが、
@@ -59,6 +101,10 @@ jobs:
           # このアカウントからは使えず即座に弾かれていた
           # （modelUsage が空・コスト 0・400ms 前後で is_error になる）。
           # action を更新するたびに既定が変わって壊れるのを防ぐため、ここで固定する
+          #
+          # 行コメント用の mcp__github_inline_comment は使えない。action が
+          # pull_request 系のイベントでしか読み込まず、手動実行では存在しないため、
+          # 指摘は 1 件のコメントにまとめて投稿させる
           claude_args: |
             --model claude-opus-5
-            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --allowedTools "Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
