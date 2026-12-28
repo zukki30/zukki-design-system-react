@@ -265,16 +265,18 @@ export default defineConfig({
 
 下記 code を `head` 内に記載する。
 
+フォントは配布物に含まれないため、利用側で読み込む。`BIZ UDPGothic` / `BIZ UDPMincho` は `P` が付くプロポーショナル版で、`P` の無い `BIZ UDGothic` / `BIZ UDMincho` とは別のフォントである。読み込まず、端末にも入っていない場合は `sans-serif` / `serif` で表示される。
+
 ```
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDMincho:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 ```
 
 or
 
 ```
 <style>
-@import url('https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDMincho:wght@400;700&family=Lato:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=Lato:wght@400;700&display=swap');
 </style>
 ```

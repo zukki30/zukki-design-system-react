@@ -1,15 +1,15 @@
 {
   "font-family": {
     "default": {
-      "value": "BIZ UDPGothic",
+      "value": "'BIZ UDPGothic', sans-serif",
       "type": "text"
     },
     "mintyo": {
-      "value": "BIZ UDPMincho",
+      "value": "'BIZ UDPMincho', serif",
       "type": "text"
     },
     "number": {
-      "value": "Lato",
+      "value": "'Lato', sans-serif",
       "type": "text"
     }
   },

@@ -291,9 +291,9 @@
   --elevation-styles-elevation12-y: 12px;
   --elevation-styles-elevation12-blur: 20px;
   --elevation-styles-elevation12-spread: 0;
-  --font-family-default: BIZ UDPGothic;
-  --font-family-mintyo: BIZ UDPMincho;
-  --font-family-number: Lato;
+  --font-family-default: 'BIZ UDPGothic', sans-serif;
+  --font-family-mintyo: 'BIZ UDPMincho', serif;
+  --font-family-number: 'Lato', sans-serif;
   --line-height-default: 150%;
   --line-height-relax: 175%;
   --line-height-heading: 130%;
