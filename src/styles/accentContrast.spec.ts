@@ -47,4 +47,11 @@ describe.each(THEMES)('アクセント塗りの文字（%s）', (theme) => {
       contrastRatio(colorOf('text-on-light-default', theme), colorOf(`warning-${state}`, theme))
     ).toBeGreaterThanOrEqual(MINIMUM_RATIO);
   });
+
+  // Button の default。ラベルと loading の Spinner が同じ色を使う
+  it.each(FILL_STATES)('default の %s は textOnLight に対して 4.5:1 以上', (state) => {
+    expect(
+      contrastRatio(colorOf('text-on-light-default', theme), colorOf(`default-${state}`, theme))
+    ).toBeGreaterThanOrEqual(MINIMUM_RATIO);
+  });
 });
