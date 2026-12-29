@@ -136,6 +136,8 @@
  */
 .formField__helperText {
   composes: formField__controlColumn;
+  /* p の UA 既定の余白を打ち消す。入力欄との間隔はルートの gap だけで決める */
+  margin: 0;
   overflow-wrap: anywhere;
   font-family: var(--font-family-default);
   font-weight: var(--font-weight-normal);
@@ -144,9 +146,10 @@
   color: var(--color-text-on-surface-subtle);
 }
 
-/* 折り返しの扱いは補助テキストと同じ */
+/* 余白と折り返しの扱いは補助テキストと同じ */
 .formField__errorText {
   composes: formField__controlColumn;
+  margin: 0;
   overflow-wrap: anywhere;
   font-family: var(--font-family-default);
   font-weight: var(--font-weight-normal);
