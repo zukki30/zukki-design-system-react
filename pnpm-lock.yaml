@@ -61,8 +61,8 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(playwright@1.66.1)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.0))(vitest@5.1.2)
       chromatic:
-        specifier: ^18.15.3
-        version: 18.15.3
+        specifier: ^19.0.3
+        version: 19.0.3
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
@@ -1633,8 +1633,24 @@ packages:
   character-entities@2.0.2:
     resolution: {integrity: sha512-shx7oQ0Awen/BRIdkjkvz54PnEEI/EjwXDSIZp86/KKdbafHh1Df/RYGBhn4hbe2+uKC9FnT5UCEdyPz3ai9hQ==}
 
-  chromatic@18.15.3:
-    resolution: {integrity: sha512-y5RaLkJb/4/pa7hX21kIY10498n6FuYkI8f1TlESAomzJsIa8joFIB+23RBtAIYOKxHb/1WmoJSQ89yrSnzn6A==}
+  chromatic@18.19.1:
+    resolution: {integrity: sha512-ejQXqLqce09Wb1SagdT9/lKKD1nntX2g6Y8ZonBl9y8RftjOTgP22lYmQLHJU0dYssGLWt+PjymlQIM4khAIqw==}
+    engines: {node: '>=22.0.0'}
+    hasBin: true
+    peerDependencies:
+      '@chromatic-com/cypress': ^0.*.* || ^1.0.0
+      '@chromatic-com/playwright': ^0.*.* || ^1.0.0
+      '@chromatic-com/vitest': ^0.*.* || ^1.0.0
+    peerDependenciesMeta:
+      '@chromatic-com/cypress':
+        optional: true
+      '@chromatic-com/playwright':
+        optional: true
+      '@chromatic-com/vitest':
+        optional: true
+
+  chromatic@19.0.3:
+    resolution: {integrity: sha512-PgMMOw6+FG4QVIF6XJ4Wz02SVOJa+su+e0nGlu7Ue0CFuE2GZHchqN1IsKjcpaOgReozVj/kcfN9RV7GlNopdQ==}
     engines: {node: '>=22.0.0'}
     hasBin: true
     peerDependencies:
@@ -3303,7 +3319,7 @@ snapshots:
   '@chromatic-com/storybook@5.6.2(storybook@11.1.0(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))':
     dependencies:
       '@neoconfetti/react': 1.0.0
-      chromatic: 18.15.3
+      chromatic: 18.19.1
       jsonfile: 6.2.1
       storybook: 11.1.0(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)
       strip-ansi: 7.2.0
@@ -4358,7 +4374,11 @@ snapshots:
 
   character-entities@2.0.2: {}
 
-  chromatic@18.15.3:
+  chromatic@18.19.1:
+    dependencies:
+      semver: 7.8.6
+
+  chromatic@19.0.3:
     dependencies:
       semver: 7.8.6
 
