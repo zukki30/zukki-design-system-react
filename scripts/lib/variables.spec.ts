@@ -55,3 +55,16 @@ describe.each(['light', 'dark'] as const)('variables-%s-only.css', (theme) => {
     );
   });
 });
+
+// opacity は 1 を超える値を 1 に丸めるため、百分率の数字（50 など）を入れると黙って不透明になる
+describe('--opacity-*', () => {
+  it.each([
+    ['--opacity-0', '0'],
+    ['--opacity-25', '0.25'],
+    ['--opacity-50', '0.5'],
+    ['--opacity-75', '0.75'],
+    ['--opacity-100', '1'],
+  ])('%s は %s', (name, value) => {
+    expect(read('variables.css').get(name)).toBe(value);
+  });
+});
