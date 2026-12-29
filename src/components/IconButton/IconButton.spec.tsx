@@ -166,8 +166,8 @@ describe('IconButton', () => {
   });
 
   it.each([
-    ['primary', 'dark'],
-    ['secondary', 'dark'],
+    ['primary', 'accent'],
+    ['secondary', 'accent'],
     ['primary-exposed', 'primary'],
     ['secondary-exposed', 'light'],
   ] as const satisfies ReadonlyArray<readonly [IconButtonVariant, SpinnerVariant]>)(
