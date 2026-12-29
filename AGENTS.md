@@ -472,21 +472,23 @@ src/utils/
 | `surface.raised` | `textOnSurface.*` | ページから浮いた面（Card / Dialog） |
 | `surface.inverse` | `textOnInverse.default` | 面を反転させて目立たせるもの（Tooltip） |
 | `{semantic}.default` / `.hover` / `.selected`（アクセント塗り） | `textOnAccent.default` | Button / IconButton / Steps の現在ステップ |
+| `warning.default` / `.hover` / `.selected` | `textOnLight.default` | 黄色は白文字を載せられないため、`textOnAccent` ではなく濃色と組む（使っているコンポーネントは今のところ無い） |
 | `surface.page` / `surface.raised` | `{semantic}.text` | 意味カラーを面の上の**文字・アイコン**として使うとき（Breadcrumb の現在ページ、FormField の必須マーク） |
 | `input.background.*` | `textOnLight.*` | `inputColorSchemeLight` でライト固定にした入力面の **内側だけ** |
 
 - **`grey` などの生のプリミティブを面や文字色に使わない。** プリミティブのランプはライトとダークで反転するため、反転しない `textOnLight` / `textOnAccent` と組むと壊れる（Card の `grey.0` × `textOnLight`、Tooltip の `grey.900` × `textOnDark` がこれだった）。区切り線や淡い塗りは `surface.subtle` を使う
-- **`textOnLight.*` はライト固定の面の内側専用。** ライト・ダークで同じ濃色を返すため、ページ面の上で使うとダーク配色で読めなくなる
-- **意味カラー（`primary` / `success` / `profile` …）は「塗り」と「文字」で段が分かれている。** 同じ色を両方に使い回さない。塗りは濃色ラベルを載せる前提で明るく、文字は面に対して読める濃さが要るため、必要な明度が逆になる
+- **`textOnLight.*` はライト固定の面の内側専用（例外は `warning` の塗り）。** ライト・ダークで同じ濃色を返すため、ページ面の上で使うとダーク配色で読めなくなる
+- **意味カラー（`primary` / `success` / `profile` …）は「塗り」と「文字」で段が分かれている。** 同じ色を両方に使い回さない。塗りは白いラベルを載せる前提で両配色とも濃く、文字は面に対して読める明度が要るため、ダーク配色では必要な明度が逆になる
 
   | ロール | 契約 | ライト / ダーク |
   | --- | --- | --- |
-  | `default` | 塗り。`textOnAccent.default`（両配色とも `#15171a`）に対して 4.5:1 以上 | 同じ値。**塗りは配色で変わらない** |
-  | `hover` / `selected` | `default` の 1 段 / 2 段明るい側 | 同じ値 |
+  | `default` | 塗り。`textOnAccent.default`（両配色とも白）に対して 4.5:1 以上。`warning` だけは `textOnLight.default` に対して 4.5:1 以上 | 同じ値。**塗りは配色で変わらない** |
+  | `hover` / `selected` | `default` の 1 段 / 2 段濃い側（`warning` は明るい側） | 同じ値 |
+  | `disabled` | `default` より明るい側。文字は白のまま | 同じ値（`warning` を除く） |
   | `strong` | `hover` と同じ段 | 同じ値 |
   | `text` | 面の上の文字・アイコン。`surface.page` と `surface.raised` の**両方**に対して 4.5:1 以上 | ライトは濃く、ダークは明るい |
 
-- 塗りが両配色とも明るいため、`hover` / `selected` は**明るくなる方向**にしか動かせない（濃くするとラベルが 4.5:1 を割る）。ライト配色では選択状態が淡く見えるが、ラベルのコントラストは保たれる
+- 白いラベルを載せるため、`hover` / `selected` は**濃くなる方向**にしか動かせない（明るくするとラベルが 4.5:1 を割る）。hover は `pnpm test:a11y` では検査されないので、`src/styles/accentContrast.spec.ts` がトークンの実値で確かめている
 - Button のように塗りの上へ重ねるスピナーは `Spinner` の `accent` バリアントを使う。`light` / `dark` は背景の明暗に合わせるもので、アクセント塗りには合わない
 - **綴りを誤った旧名（`--color-*-seleted`、11 個）は使わない。** 公開 API なので新名への別名として残しており、次のメジャー版で削除する。一覧と出力は `style-dictionary/deprecated-variables.ts` にあり、生成物と配布 CSS の両方で対応を検査している
 - **配色を変えるときは `figma/tokens.json` を直す。** `src/styles/variables*.css` は `pnpm token:transform && pnpm build:tokens` の生成物で、直接編集しても次回の生成で巻き戻る

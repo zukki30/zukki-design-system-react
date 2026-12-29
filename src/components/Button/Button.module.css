@@ -93,6 +93,14 @@
       border-color: var(--color-default-disabled);
       color: var(--color-text-on-light-disabled);
     }
+
+    /*
+     * default の塗りは両配色とも明るいが、Spinner の light / dark は配色で反転し、
+     * どちらを渡しても片方の配色で塗りに沈む。ラベルと同じ、反転しない濃色で描く
+     */
+    & .button__loading > svg {
+      stroke: var(--color-text-on-light-default);
+    }
   }
 
   &[data-variant='primary'] {

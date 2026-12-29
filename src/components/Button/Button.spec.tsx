@@ -153,6 +153,16 @@ describe('Button', () => {
     }
   );
 
+  // default の塗りは両配色とも明るいため、配色で反転する色だとダークで見えなくなる
+  it('variant=default の Spinner はラベルと同じ反転しない濃色で描く', () => {
+    const { container } = render(<Button loading>送信</Button>);
+    const spinner = container.querySelector(`.${styles.button__loading} svg`);
+
+    expect(getComputedStyle(spinner as Element).getPropertyValue('stroke')).toBe(
+      getComputedStyle(screen.getByRole('button', { name: '送信' })).color
+    );
+  });
+
   // 見た目は data-size / data-variant を CSS が引く形で出し分けている
   it.each(['sm', 'md'] as const)('size=%s を data-size に反映する', (size) => {
     render(<Button size={size}>送信</Button>);

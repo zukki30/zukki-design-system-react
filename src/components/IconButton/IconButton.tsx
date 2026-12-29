@@ -58,8 +58,8 @@ export type IconButtonProps = {
 const SPINNER_SIZE = 20;
 
 const SPINNER_VARIANTS = {
-  primary: 'dark',
-  secondary: 'dark',
+  primary: 'accent',
+  secondary: 'accent',
   'primary-exposed': 'primary',
   'secondary-exposed': 'light',
 } as const satisfies Record<IconButtonVariant, ComponentProps<typeof Spinner>['variant']>;

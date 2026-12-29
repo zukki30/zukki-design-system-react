@@ -92,7 +92,7 @@
 
     &:disabled {
       background-color: var(--color-exposed-default);
-      color: var(--color-primary-disabled);
+      color: var(--color-primary-subtle);
     }
   }
 

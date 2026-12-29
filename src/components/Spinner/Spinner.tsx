@@ -22,7 +22,7 @@ const ARC_PATH = <path d="M12 1C18.0752 1 23 5.92487 23 12" />;
  *   `textOnAccent` と同じ色を描く
  *
  * アクセント塗りの上に `light` / `dark` / `primary` を重ねてはいけない。
- * 塗りは両配色とも明るいため、コントラストが足りなくなる
+ * 塗りは両配色とも同じ濃さなので、配色で変わる色を重ねるとコントラストが足りなくなる
  */
 export type SpinnerVariant = 'light' | 'dark' | 'primary' | 'accent';
 
