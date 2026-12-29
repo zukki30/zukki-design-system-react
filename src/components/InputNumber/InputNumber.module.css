@@ -13,16 +13,26 @@
 
   /*
    * 独自スピンボタン 1 つの幅と、フィールドが縮みきらないための下限。
-   * 幅は sm でも縮めない（理由は .inputNumber__spinButton のコメント）
+   * どちらも sm で変えない（幅の理由は .inputNumber__spinButton のコメント）
    */
   --zds-input-number-spin-button-width: 24px;
-  --zds-input-number-field-min-width: 80px;
+  --zds-input-number-field-min-width: 64px;
   --zds-input-number-icon-size: 16px;
   --zds-input-number-padding-block: var(--spacing-md);
 
   box-sizing: border-box;
   display: inline-flex;
   align-items: stretch;
+  /* input の既定の幅のまま、狭い親からはみ出さないようにする */
+  max-width: 100%;
+  /*
+   * フィールドの下限 + スピンボタン 2 つ + 1px の線 4 本（左右の枠、仕切り 2 本）。
+   * これより狭い親では、はみ出すほうを選ぶ。縮めると overflow: hidden で
+   * 「増やす」ボタンが切れ、押せる範囲が 24px を下回る
+   */
+  min-width: calc(
+    var(--zds-input-number-field-min-width) + var(--zds-input-number-spin-button-width) * 2 + 4px
+  );
   overflow: hidden;
   background-color: var(--color-input-background-default);
   border-width: 1px;
@@ -40,7 +50,6 @@
   }
 
   &[data-size='sm'] {
-    --zds-input-number-field-min-width: 64px;
     --zds-input-number-icon-size: 14px;
     --zds-input-number-padding-block: var(--spacing-sm);
 

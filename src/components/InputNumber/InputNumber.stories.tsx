@@ -107,3 +107,39 @@ export const SizeSm: Story = {
   render: (args) => <InputNumber {...args} />,
   play: ({ canvasElement }) => expectSpinButtonTargetSize(canvasElement),
 };
+
+const NARROW_WIDTH = 120;
+
+/**
+ * 狭い親に置いたとき。はみ出さず、スピンボタンも端で切れないことを確かめる
+ */
+export const NarrowContainer: Story = {
+  args: {
+    defaultValue: 186,
+  },
+  render: (args) => (
+    <div style={{ display: 'grid', gap: '8px' }}>
+      {(['md', 'sm'] as const).map((size) => (
+        <div key={size} data-testid={size} style={{ width: NARROW_WIDTH }}>
+          <InputNumber {...args} size={size} aria-label={size} />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    for (const size of ['md', 'sm']) {
+      const container = canvas.getByTestId(size);
+      const root = container.firstElementChild as HTMLElement;
+      const increment = within(container).getByLabelText('増やす');
+
+      await expect(root.getBoundingClientRect().width).toBeLessThanOrEqual(NARROW_WIDTH);
+      // ルートは overflow: hidden なので、収まっていないと切れて見えなくなる
+      await expect(increment.getBoundingClientRect().right).toBeLessThanOrEqual(
+        root.getBoundingClientRect().right
+      );
+      await expectSpinButtonTargetSize(container);
+    }
+  },
+};
