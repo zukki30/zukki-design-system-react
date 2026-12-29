@@ -1,12 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import {
-  appendDeprecatedVariables,
-  DEPRECATED_VARIABLES,
-  findBrokenAliases,
-  readDeclarations,
-} from './deprecated-variables';
+import { DEPRECATED_VARIABLES, findBrokenAliases, readDeclarations } from './deprecated-variables';
 
 // 公開済みの旧名。実装側の一覧から導くと、旧名が入れ替わって互換性が壊れても気づけない
 const PUBLISHED_NAMES = [
@@ -25,9 +20,9 @@ const PUBLISHED_NAMES = [
 
 const NAMES = Object.entries(DEPRECATED_VARIABLES);
 
-const currentVariables = Object.values(DEPRECATED_VARIABLES)
-  .map((name) => `  ${name}: #000000;`)
-  .join('\n');
+const VALID_CSS = NAMES.map(
+  ([deprecated, current]) => `  ${current}: #000000;\n  ${deprecated}: var(${current});`
+).join('\n');
 
 describe('DEPRECATED_VARIABLES', () => {
   it('公開済みの旧名を過不足なく持つ', () => {
@@ -58,40 +53,24 @@ describe('readDeclarations', () => {
   });
 });
 
-describe('appendDeprecatedVariables', () => {
-  it('元の変数を残したまま、旧名を新名への別名として足す', () => {
-    const result = appendDeprecatedVariables(currentVariables);
-
-    expect(result.startsWith(currentVariables)).toBe(true);
-    expect(findBrokenAliases(result)).toEqual([]);
-  });
-
-  it('新名の変数が無いときは例外を投げる', () => {
-    const reverted = currentVariables.replace(
-      '--color-primary-selected',
-      '--color-primary-seleted'
-    );
-
-    expect(() => appendDeprecatedVariables(reverted)).toThrow('--color-primary-selected');
-  });
-});
-
 describe('findBrokenAliases', () => {
-  const valid = appendDeprecatedVariables(currentVariables);
+  it('旧名がすべて新名を指していれば空を返す', () => {
+    expect(findBrokenAliases(VALID_CSS)).toEqual([]);
+  });
 
   it.each([
     ['旧名が無い', '  --color-primary-seleted: var(--color-primary-selected);', ''],
     ['別の変数を指す', 'var(--color-primary-selected)', 'var(--color-primary-hover)'],
     ['指す先が宣言されていない', '  --color-primary-selected: #000000;', ''],
   ])('%s ときに旧名を返す', (_, from, to) => {
-    expect(valid).toContain(from);
-    expect(findBrokenAliases(valid.replace(from, to))).toEqual(['--color-primary-seleted']);
+    expect(VALID_CSS).toContain(from);
+    expect(findBrokenAliases(VALID_CSS.replace(from, to))).toEqual(['--color-primary-seleted']);
   });
 });
 
 // 配布 CSS（dist）の側は、ビルドが要るため scripts/verify-dist.ts で同じ検査をする
 describe.each(['variables.css', 'variables-light-only.css', 'variables-dark-only.css'])(
-  '生成物 %s',
+  '%s',
   (fileName) => {
     const css = readFileSync(`src/styles/${fileName}`, 'utf8');
 

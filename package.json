@@ -48,19 +48,11 @@
     "check:css-types": "tsx scripts/build-css-module-types.ts --check",
     "typecheck": "tsc -b",
     "verify:dist": "tsx scripts/verify-dist.ts",
-    "lint": "eslint \"{src,scripts,style-dictionary}/**/*.{ts,tsx}\" --fix",
-    "lint:check": "eslint \"{src,scripts,style-dictionary}/**/*.{ts,tsx}\"",
+    "lint": "eslint \"{src,scripts}/**/*.{ts,tsx}\" --fix",
+    "lint:check": "eslint \"{src,scripts}/**/*.{ts,tsx}\"",
     "preview": "vite preview",
-    "build:tokens:css-only": "tsx style-dictionary/build-css-only-variables-to-files.ts",
-    "build:tokens:css": "tsx style-dictionary/build-css-variables-to-files.ts",
-    "build:tokens": "pnpm build:tokens:css-only && pnpm build:tokens:css",
-    "token:transform:light": "token-transformer ./figma/tokens.json ./style-dictionary/tokens/light.json --expandTypography=true --expandShadow=true PrimitiveColor/light,ThemeColor/light,SemanticColor/light",
-    "token:transform:dark": "token-transformer ./figma/tokens.json ./style-dictionary/tokens/dark.json --expandTypography=true --expandShadow=true PrimitiveColor/dark,ThemeColor/dark,SemanticColor/dark",
-    "token:transform:typography": "token-transformer ./figma/tokens.json ./style-dictionary/tokens/typography.json --expandTypography=true --expandShadow=true Typography/value",
-    "token:transform:other": "token-transformer ./figma/tokens.json ./style-dictionary/tokens/token.json --expandTypography=true --expandShadow=true global,Token/value",
-    "token:transform": "pnpm token:transform:light && pnpm token:transform:dark && pnpm token:transform:typography && pnpm token:transform:other",
-    "format": "prettier --write \"{src,scripts,style-dictionary}/**/*.{ts,tsx}\"",
-    "format:check": "prettier --check \"{src,scripts,style-dictionary}/**/*.{ts,tsx}\"",
+    "format": "prettier --write \"{src,scripts}/**/*.{ts,tsx}\"",
+    "format:check": "prettier --check \"{src,scripts}/**/*.{ts,tsx}\"",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "prepare": "pnpm build",
@@ -113,8 +105,6 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "storybook": "^11.1.0",
-    "style-dictionary": "^5.8.1",
-    "token-transformer": "^0.0.33",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0",
@@ -130,8 +120,7 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "@swc/core",
-      "esbuild",
-      "style-dictionary"
+      "esbuild"
     ],
     "peerDependencyRules": {
       "allowedVersions": {

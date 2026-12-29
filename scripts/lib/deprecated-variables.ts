@@ -2,7 +2,7 @@
  * 綴りを誤ったまま公開していた CSS 変数（`seleted`）と、正しい名前（`selected`）の対応。
  *
  * 旧名は非推奨。公開 API のため、互換用の別名として残している。
- * 次のメジャー版で、この一覧と別名の出力をまとめて削除する（#195）。
+ * 次のメジャー版で、この一覧と `src/styles/variables*.css` の別名をまとめて削除する（#195）。
  *
  * 公開済みの 11 個だけを列挙する。`*-selected` から機械的に導くと、
  * これから足すトークンにまで誤った綴りの別名が付いてしまう
@@ -44,32 +44,4 @@ export const findBrokenAliases = (css: string): string[] => {
         declarations.get(deprecated) !== `var(${current})` || !declarations.has(current)
     )
     .map(([deprecated]) => deprecated);
-};
-
-/**
- * 旧名を新名への別名として宣言する CSS を、変数定義の末尾に足す。
- *
- * 新名が無いときは例外にする。Figma 側の綴りが直らないまま再エクスポートすると
- * 旧名のトークンに戻るため、その場で気づけるようにしている
- */
-export const appendDeprecatedVariables = (variables: string): string => {
-  const declarations = readDeclarations(variables);
-  const missing = Object.values(DEPRECATED_VARIABLES).filter((name) => !declarations.has(name));
-
-  if (missing.length > 0) {
-    throw new Error(
-      `別名の指す先の CSS 変数が無い: ${missing.join(', ')}。` +
-        'figma/tokens.json の綴りが seleted に戻っていないか確認すること'
-    );
-  }
-
-  const aliases = Object.entries(DEPRECATED_VARIABLES).map(
-    ([deprecated, current]) => `  ${deprecated}: var(${current});`
-  );
-
-  return [
-    variables,
-    '  /* 非推奨: 綴りを誤った旧名。selected の変数を使うこと。次のメジャー版で削除する */',
-    ...aliases,
-  ].join('\n');
 };

@@ -4,15 +4,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * フォントの値は Figma からの再エクスポートで上書きされ、読み込む URL は複数の
- * ファイルに手で書いている。どちらもずれたままビルドが通り、別のフォントで
- * 表示されるだけなので、ここで揃っていることを見る。
- *
- * tokens.json ではなく生成後の CSS を見るのは、利用側に届くのがこちらだからである。
+ * フォントの値は CSS 変数に、読み込む URL は複数のファイルに、それぞれ手で書いている。
+ * どちらもずれたままビルドが通り、別のフォントで表示されるだけなので、
+ * ここで揃っていることを見る。
  */
-const read = (path: string) => readFileSync(join(import.meta.dirname, '..', path), 'utf8');
+const read = (path: string) => readFileSync(join(import.meta.dirname, '..', '..', path), 'utf8');
 
-const GENERATED_CSS = [
+const VARIABLES_CSS = [
   'src/styles/variables.css',
   'src/styles/variables-light-only.css',
   'src/styles/variables-dark-only.css',
@@ -34,7 +32,7 @@ const declarationsOf = (css: string, prefix: string) =>
     )
   );
 
-describe.each(GENERATED_CSS)('%s のフォント', (path) => {
+describe.each(VARIABLES_CSS)('%s のフォント', (path) => {
   const families = declarationsOf(read(path), 'font-family');
 
   it('検査対象の変数がそろっている', () => {
@@ -51,7 +49,7 @@ describe.each(GENERATED_CSS)('%s のフォント', (path) => {
 });
 
 describe('Google Fonts の URL', () => {
-  const css = read(GENERATED_CSS[0]);
+  const css = read(VARIABLES_CSS[0]);
   const weights = [...declarationsOf(css, 'font-weight').values()].sort().join(';');
   const expected = [...declarationsOf(css, 'font-family').values()]
     .map((value) => value.split(',')[0].replace(/['"]/g, ''))
