@@ -56,10 +56,6 @@ updates:
           - playwright
           - jsdom
           - '@testing-library/*'
-      design-tokens:
-        patterns:
-          - style-dictionary
-          - token-transformer
 
   # GitHub Actions（.github/workflows/*.yml の action バージョン）
   - package-ecosystem: github-actions

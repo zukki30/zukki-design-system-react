@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
-import { DEPRECATED_VARIABLES, findBrokenAliases } from '../style-dictionary/deprecated-variables';
+import { DEPRECATED_VARIABLES, findBrokenAliases } from './lib/deprecated-variables';
 import {
   ROOT,
   partExportName,

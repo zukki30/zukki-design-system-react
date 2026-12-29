@@ -265,22 +265,23 @@ export default defineConfig({
 ## ディレクトリ構成
 
 ```
-├─ figma --- Tokens Studio for figma から export した JSON ファイル
 ├─ src --- コンポーネント
-├─ style-dictionary/ --- style-dictionary の設定ファイル
-│ ├─ build.js --- デフォルトモードの CSS ファイルを生成する設定ファイル
-│ ├─ build-dark.js --- ダークモードの CSS ファイルを生成する設定ファイル
-│ ├─ config.json --- style-dictionary の設定ファイル
-│ └─ tokens --- Figma のトークンを style-dictionary で扱えるように変換した JSON ファイル
+│ └─ styles --- デザイントークンの CSS 変数
 │
 ├- .cursorignore --- cursor の ignore ファイル
 ```
 
-## CSS variables の生成
+## CSS variables の編集
 
-1. Figma で、 Tokens Studio for figma を使用し、デザインシステムのトークンを export し、このリポジトリに push する。
-2. pull 後に、 `pnpm token:transform` を使用し、CSS variables を生成する。
-3. 変換後に、 `pnpm build:tokens` を使用し、CSS ファイルを生成する。
+デザイントークンは `src/styles/` の 3 ファイルで管理する。変数を足す・変えるときは 3 つとも直す。
+
+| ファイル | 書く値 |
+| --- | --- |
+| `variables.css` | `light-dark(ライト, ダーク)` |
+| `variables-light-only.css` | ライトの値 |
+| `variables-dark-only.css` | ダークの値 |
+
+3 つがそろっているかは `pnpm test` で検査する。
 
 ## Web fonts の生成
 

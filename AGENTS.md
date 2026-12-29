@@ -67,10 +67,6 @@ pnpm test:watch     # ウォッチモード
 pnpm test:coverage  # カバレッジ付き
 pnpm test:a11y      # 全ストーリーを実ブラウザで動かして a11y を検査（ライト / ダーク両配色）
 
-# デザイントークン（Figma → CSS 変数）
-pnpm token:transform   # Figma エクスポート → JSON
-pnpm build:tokens      # JSON → CSS 変数（両対応版 + 配色固定版 2 種）
-
 # CSS Modules のクラス名の型
 pnpm build:css-types   # *.module.css.d.ts を生成する
 pnpm check:css-types   # 生成物が最新かを検査する（CI と同じ）
@@ -104,13 +100,13 @@ TypeScript と CSS Modules で構築した **React コンポーネントライ�
 
 **ライブラリのエントリポイント:** `src/main.tsx` で全コンポーネントを export します。Vite は ES モジュール（`zukki-design-system.js`）と CJS（`zukki-design-system.cjs`）の両方を出力します。配布物の詳細は「配布物」の節を参照してください。
 
-**デザイントークンのパイプライン:** Figma（tokens.json）→ `pnpm token:transform` → `style-dictionary/tokens/*.json` → `pnpm build:tokens` → `src/styles/variables*.css`。
+**デザイントークン:** `src/styles/variables*.css` が正で、手で編集します。
 
-生成されるのは 3 つです。`variables.css` が `light-dark()` を保持した両対応版、`variables-light-only.css` / `variables-dark-only.css` が配色を固定した版で、後者 2 つは配布 CSS の固定版を作るときに使います。
+ファイルは 3 つです。`variables.css` が `light-dark()` を保持した両対応版、`variables-light-only.css` / `variables-dark-only.css` が配色を固定した版で、後者 2 つは配布 CSS の固定版を作るときに使います。**変数を足す・変えるときは 3 つとも直してください。** 名前と値がそろっているかは `scripts/lib/variables.spec.ts` が検査します。
 
 すべてのコンポーネントスタイルは、この意味的な CSS 変数を `var(--color-primary-default)` の形で直接参照します。
 
-**その他の置き場所:** `figma/tokens.json` は Tokens Studio のエクスポートで、変換は `style-dictionary/` が担います。Vitest の環境設定は `test/setup.ts` です。生成物（`src/styles/variables*.css`、`*.module.css.d.ts`）は手編集しません。
+**その他の置き場所:** Vitest の環境設定は `test/setup.ts` です。生成物（`*.module.css.d.ts`）は手編集しません。
 
 ## 配布物
 
@@ -488,8 +484,8 @@ src/utils/
 
 - 塗りが両配色とも明るいため、`hover` / `selected` は**明るくなる方向**にしか動かせない（濃くするとラベルが 4.5:1 を割る）。ライト配色では選択状態が淡く見えるが、ラベルのコントラストは保たれる
 - Button のように塗りの上へ重ねるスピナーは `Spinner` の `accent` バリアントを使う。`light` / `dark` は背景の明暗に合わせるもので、アクセント塗りには合わない
-- **綴りを誤った旧名（`--color-*-seleted`、11 個）は使わない。** 公開 API なので新名への別名として残しており、次のメジャー版で削除する。一覧と出力は `style-dictionary/deprecated-variables.ts` にあり、生成物と配布 CSS の両方で対応を検査している
-- **配色を変えるときは `figma/tokens.json` を直す。** `src/styles/variables*.css` は `pnpm token:transform && pnpm build:tokens` の生成物で、直接編集しても次回の生成で巻き戻る
+- **綴りを誤った旧名（`--color-*-seleted`、11 個）は使わない。** 公開 API なので新名への別名として残しており、次のメジャー版で削除する。一覧は `scripts/lib/deprecated-variables.ts` にあり、`src/styles/variables*.css` と配布 CSS の両方で対応を検査している
+- **配色を変えるときは `src/styles/variables*.css` の 3 ファイルをそろえて直す。** `variables.css` は `light-dark(ライト, ダーク)`、固定版はそれぞれの配色の値だけを書く
 
 **テスト:**
 
@@ -580,7 +576,7 @@ npx skills@1.12.1 add ./skills --skill pr-review --skill review-verification -a 
 
 - 利用者から見て何が変わるかを書く。関連 Issue があればリンクする
 - テストを含める。見た目が変わる場合は Storybook のスクリーンショットを添える
-- トークンを再生成した場合と、破壊的な API 変更がある場合は明記する
+- トークンの値を変えた場合と、破壊的な API 変更がある場合は明記する
 - 提出前に `pnpm lint:check`、`pnpm format:check`、`pnpm typecheck`、`pnpm check:css-types`、`pnpm test`、`pnpm test:a11y`、`pnpm build && pnpm verify:dist` を通す（CI の必須チェックと同じ内容）。通せなかったものは、理由とともに PR に書く
 
 ## ブランチ

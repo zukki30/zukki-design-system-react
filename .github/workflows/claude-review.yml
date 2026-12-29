@@ -79,7 +79,8 @@ jobs:
             - 正確性: 要件を満たしているか、境界値・null/undefined 処理、競合状態、`await` 抜け
             - コード品質: 可読性、保守性、DRY、長大関数や深いネストの有無
             - 規約準拠: AGENTS.md の「コーディング規約」に沿っているか（型 / import の使い分け / ref-as-prop / compound components / スタイリング / 配色トークンの使い分け / テスト / a11y）
-            - 生成物を手編集していないか（`src/design-tokens/`、`src/styles/` の生成 CSS、`figma/tokens.json` からの生成物）
+            - 生成物を手編集していないか（`*.module.css.d.ts`）
+            - デザイントークンを変えたとき、`src/styles/variables*.css` の 3 ファイルがそろっているか
             - テスト: export された関数にテストがあるか、if/else の両分岐と switch の全 case を網羅しているか
             - アクセシビリティ: ARIA、キーボード操作、フォーカス管理、色のみでの情報伝達
             - パフォーマンス: 不要な再レンダー
