@@ -857,5 +857,23 @@ describe('FormField', () => {
 
       expect(screen.getByTestId('error-text')).toHaveClass('custom');
     });
+
+    // p の UA 既定の余白が残ると、入力欄との間隔が gap より広がり、
+    // 利用側のリセット CSS の有無で見た目が変わる
+    it('HelperText と ErrorText は外側の余白を持たない', () => {
+      render(
+        <FormField>
+          <FormField.HelperText data-testid="helper-text">補助テキスト</FormField.HelperText>
+          <FormField.ErrorText data-testid="error-text">エラーメッセージ</FormField.ErrorText>
+        </FormField>
+      );
+
+      for (const testId of ['helper-text', 'error-text']) {
+        const { marginTop, marginBottom } = getComputedStyle(screen.getByTestId(testId));
+
+        expect(marginTop).toBe('0px');
+        expect(marginBottom).toBe('0px');
+      }
+    });
   });
 });
