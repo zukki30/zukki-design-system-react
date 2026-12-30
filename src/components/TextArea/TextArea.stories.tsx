@@ -1,4 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
+
+import { placeholderContrastOf } from '../../../test/placeholderContrast';
 
 import { TextArea } from './TextArea';
 
@@ -72,6 +75,12 @@ export const Error: Story = {
     defaultValue: 'error',
   },
   render: (args) => <TextArea {...args} />,
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole('textbox');
+
+    // 入力済みでも、空にしたときに使われる ::placeholder の色を測れる
+    await expect(placeholderContrastOf(field, field)).toBeGreaterThanOrEqual(4.5);
+  },
 };
 
 export const SizeSm: Story = {

@@ -64,6 +64,11 @@
       border-color: var(--color-input-border-error-hover);
     }
 
+    /* 薄い赤の上では既定のプレースホルダー色が 4.5:1 に届かないため、1 段濃くする */
+    & .inputNumber__field::placeholder {
+      color: var(--color-text-on-light-subtle);
+    }
+
     & .inputNumber__field {
       color: var(--color-text-on-failure-default);
     }

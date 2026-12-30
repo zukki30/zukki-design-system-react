@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 
+import { placeholderContrastOf } from '../../../test/placeholderContrast';
+
 import { InputNumber } from './InputNumber';
 
 /** WCAG 2.2 SC 2.5.8 Target Size (Minimum) の下限 */
@@ -97,6 +99,14 @@ export const Error: Story = {
     defaultValue: 186,
   },
   render: (args) => <InputNumber {...args} />,
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole('spinbutton');
+
+    // 入力済みでも、空にしたときに使われる ::placeholder の色を測れる
+    await expect(
+      placeholderContrastOf(field, field.parentElement as HTMLElement)
+    ).toBeGreaterThanOrEqual(4.5);
+  },
 };
 
 export const SizeSm: Story = {
