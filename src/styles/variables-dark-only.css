@@ -103,7 +103,7 @@
   --color-text-on-failure-default: #f78181;
   --color-checkbox-radio-background-disabled: #e1e3e6;
   --color-checkbox-radio-background-default: #ffffff;
-  --color-checkbox-radio-background-checked: #5b9ef5;
+  --color-checkbox-radio-background-checked: #3587f3;
   --color-checkbox-radio-background-checked-hover: #0e70f1;
   --color-checkbox-radio-background-checked-disabled: #e1e3e6;
   --color-checkbox-radio-border-disabled: #e1e3e6;
@@ -111,7 +111,7 @@
   --color-checkbox-radio-border-default: #898e99;
   --color-checkbox-radio-border-checked-disabled: #e1e3e6;
   --color-checkbox-radio-border-checked-hover: #0e70f1;
-  --color-checkbox-radio-border-checked: #5b9ef5;
+  --color-checkbox-radio-border-checked: #3587f3;
   --color-checkbox-radio-icon-default: #ffffff;
   --color-checkbox-radio-icon-checked-disabled: #a6aab3;
   --color-checkbox-radio-icon-disabled: #e1e3e6;
@@ -121,7 +121,7 @@
   --color-switch-background-hover: #6b7280;
   --color-switch-background-disabled: #e1e3e6;
   --color-switch-background-checked-hover: #0e70f1;
-  --color-switch-background-checked: #5b9ef5;
+  --color-switch-background-checked: #3587f3;
   --color-switch-background-checked-disabled: #e1e3e6;
   --color-surface-page: #15171a;
   --color-surface-raised: #202226;
