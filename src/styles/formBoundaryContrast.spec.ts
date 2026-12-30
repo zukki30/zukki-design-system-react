@@ -8,9 +8,7 @@ import { colorOf, contrastRatio, THEMES, type Theme } from '../../test/contrast'
  *
  * axe-core は境界線のコントラストを検査しないため、`pnpm test:a11y` では気づけない。
  *
- * 対象は操作できる未選択の状態（default / hover / error）に限る。
- * - disabled は 1.4.11 の対象外
- * - checked は塗りとアイコンの配色の問題で、境界線とは別に扱う
+ * 対象は操作できる状態（default / hover / error / checked）に限る。disabled は 1.4.11 の対象外
  */
 const MINIMUM_RATIO = 3;
 
@@ -118,4 +116,49 @@ describe.each(THEMES)('Switch の境界（%s）', (theme) => {
       );
     });
   });
+});
+
+/**
+ * オン状態の塗りと面の間に求める比率。
+ *
+ * 例外: ダークの hover × surface-subtle は 2.99:1 で、3:1 にわずかに届かない。
+ * surface-subtle は区切り線や淡い塗りのための色で部品を置く面ではなく、
+ * 白い印は hover 中も 4.56:1 で読める。Switch のオフ状態の例外と同じ扱いにする
+ */
+const minimumCheckedRatio = (theme: Theme, fill: string, surface: string): number =>
+  theme === 'dark' && fill.endsWith('-checked-hover') && surface === 'surface-subtle'
+    ? 2.95
+    : MINIMUM_RATIO;
+
+describe.each(THEMES)('オン状態（%s）', (theme) => {
+  describe.each([
+    ['checkbox-radio-background-checked', 'checkbox-radio-icon-default'],
+    ['checkbox-radio-background-checked-hover', 'checkbox-radio-icon-default'],
+    ['switch-background-checked', 'switch-icon-default'],
+    ['switch-background-checked-hover', 'switch-icon-default'],
+  ])('%s', (fill, mark) => {
+    it(`${mark}（チェック印・ドット・つまみ）に対して 3:1 以上`, () => {
+      expect(contrastRatio(colorOf(fill, theme), colorOf(mark, theme))).toBeGreaterThanOrEqual(
+        MINIMUM_RATIO
+      );
+    });
+
+    it.each(
+      SURFACES.map((surface) => [surface, minimumCheckedRatio(theme, fill, surface)] as const)
+    )('%s に対して %d:1 以上', (surface, minimum) => {
+      expect(contrastRatio(colorOf(fill, theme), colorOf(surface, theme))).toBeGreaterThanOrEqual(
+        minimum
+      );
+    });
+  });
+
+  // 境界線だけ色が残ると、塗りの縁に別の色の線が見える
+  it.each(['checked', 'checked-hover'])(
+    'Checkbox / Radio の境界線は塗りと同じ色（%s）',
+    (state) => {
+      expect(colorOf(`checkbox-radio-border-${state}`, theme)).toBe(
+        colorOf(`checkbox-radio-background-${state}`, theme)
+      );
+    }
+  );
 });
